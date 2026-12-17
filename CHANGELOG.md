@@ -1,0 +1,22 @@
+# Changelog
+
+Cambios relevantes del proyecto, del más reciente al más antiguo.
+
+El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Los cambios se agrupan por fecha mientras no haya versiones publicadas. Se indica **[API]**, **[Arquitectura]** o **[Dependencias]** cuando un cambio afecta a esas áreas.
+
+## [Sin publicar]
+
+### 2026-12-17
+
+#### Added
+
+- Análisis de requerimientos, con criterios de aceptación y plan por fases, para acordar el alcance antes de programar.
+- Diseño de arquitectura, con la estructura del proyecto, el contrato de `POST /api/analyze` y el catálogo de errores. **[Arquitectura]** **[API]**
+- Estado del proyecto, con los hitos divididos en subtareas, para seguir el avance.
+- Proyecto backend con Express y TypeScript, con pruebas (Vitest) y linter (ESLint), como base para la API. Usa TypeScript 6.0 porque `typescript-eslint` aún no admite la versión 7. **[Dependencias]**
+- Proyecto frontend con Angular y Tailwind CSS, con pruebas (Vitest) y linter (ESLint), como base para la interfaz. **[Dependencias]**
+- README inicial, para poder instalar y ejecutar ambos proyectos, y `CLAUDE.md`, con las convenciones del repositorio para Claude Code.
+
+#### Security
+
+- `.gitignore` que excluye los archivos `.env`, para no publicar la API key por accidente. También excluye dependencias y compilados.

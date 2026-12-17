@@ -1,0 +1,485 @@
+# Diseño de arquitectura
+
+Documentos relacionados: [análisis y planificación](01_ANALISIS_Y_PLANIFICACION.md), [estado del proyecto](../PROJECT_STATUS.md) y [changelog](../CHANGELOG.md).
+
+## 1. Objetivo del diseño
+
+Definir los componentes, contratos y estructura necesarios para implementar los requisitos del análisis con la solución más simple que sea fácil de probar y mantener.
+
+## 2. Decisiones y principios arquitectónicos
+
+| ID | Decisión | Origen | Motivo | Alternativa descartada |
+|---|---|---|---|---|
+| DA-01 | Angular con Tailwind, y Express con TypeScript | ARQ, USR | Stack elegido por el usuario | No aplica |
+| DA-02 | Un repositorio con dos proyectos npm independientes: `frontend/` y `backend/` | Decisión de diseño | Una sola URL de entrega y sin herramientas adicionales | npm workspaces o Nx: no hay código compartido que los justifique |
+| DA-03 | El servicio depende de la interfaz `ImageAnalyzer`, no de Google Vision | Decisión de diseño, RNF-002 | Permite probar la lógica sin red y cambiar de proveedor | Llamar a Vision directamente desde el servicio |
+| DA-04 | Controlador y servicio separados: `AnalyzeController` trata HTTP y `AnalyzeService` contiene el caso de uso | USR, RNF-001, RNF-002 | Cada clase tiene una sola responsabilidad y la lógica se prueba sin Express | Controlador que valida y llama a `ImageAnalyzer` |
+| DA-05 | Llamar a Vision por REST con el `fetch` de Node.js | Decisión de diseño | Es una única llamada y evita una dependencia grande | Cliente oficial `@google-cloud/vision` |
+| DA-06 | La imagen se procesa en memoria, sin guardarla | Decisión de diseño | Ocupa 2 MB como máximo y ninguna fuente pide conservarla | Archivos temporales |
+| DA-07 | En desarrollo, el proxy de Angular envía `/api` al backend | Decisión de diseño | Evita configurar CORS | Middleware `cors` |
+| DA-08 | Toast propio, con un servicio y un componente | Decisión de diseño | Es pequeño y no depende de que una librería admita la versión de Angular | `ngx-toastr` |
+| DA-09 | Estado del frontend con signals en la página | Decisión de diseño | Hay una sola pantalla | NgRx |
+
+## 3. Arquitectura general
+
+### 3.1 Estilo arquitectónico y justificación
+
+Cliente y servidor, con un backend sin estado organizado en controlador, servicio e integración externa. El único límite abstracto es `ImageAnalyzer`, porque separa el sistema de su única dependencia externa.
+
+Se descartan microservicios, colas, base de datos y arquitectura hexagonal completa: hay un solo caso de uso y nada que persistir.
+
+### 3.2 Diagrama de contexto / contenedores
+
+```mermaid
+flowchart LR
+    U([Usuario])
+    subgraph Sistema
+        FE["Frontend<br/>Angular + Tailwind"]
+        BE["Backend<br/>Express + TypeScript"]
+    end
+    GV["Google Cloud Vision<br/>(externo)"]
+
+    U -->|Selecciona una imagen| FE
+    FE -->|"POST /api/analyze<br/>multipart/form-data"| BE
+    BE -->|"HTTPS, API key"| GV
+    GV -->|Etiquetas| BE
+    BE -->|JSON| FE
+```
+
+La API key solo existe en el backend.
+
+### 3.3 Flujo principal de extremo a extremo
+
+```mermaid
+sequenceDiagram
+    actor U as Usuario
+    participant FE as Frontend
+    participant BE as Backend
+    participant GV as Google Cloud Vision
+
+    U->>FE: Selecciona un archivo y pulsa "Analizar"
+    FE->>FE: Valida existencia, tamaño y formato
+    alt Archivo no válido
+        FE-->>U: Toast. Se conservan los resultados anteriores
+    else Archivo válido
+        FE->>FE: Muestra el spinner y bloquea la interfaz
+        FE->>FE: Reinicia los resultados
+        FE->>BE: POST /api/analyze
+        BE->>BE: Valida existencia, tamaño y contenido
+        alt Imagen rechazada
+            BE-->>FE: 400, 413 o 415
+        else Imagen aceptada
+            BE->>GV: Imagen en base64
+            alt Vision responde
+                GV-->>BE: Etiquetas
+                BE-->>FE: 200 con tags
+            else Vision falla o no responde
+                BE-->>FE: 502, 503 o 504
+            end
+        end
+        alt Respuesta correcta
+            FE-->>U: Imagen y etiquetas
+        else Error
+            FE-->>U: Toast con el mensaje
+        end
+        FE->>FE: Quita el spinner y desbloquea la interfaz
+    end
+```
+
+El primer análisis y los siguientes usan el mismo flujo. En el primero, reiniciar los resultados no tiene efecto.
+
+## 4. Componentes del sistema
+
+### 4.1 Frontend
+
+```mermaid
+flowchart TD
+    P[AnalyzerPage] --> F[ImageUploadForm]
+    P --> L[LoadingOverlay]
+    P --> R[ResultsSection]
+    P --> S[AnalyzeApi]
+    P --> V[validateImage]
+    P --> T[ToastService]
+    C[ToastContainer] --> T
+```
+
+| Componente | Responsabilidad |
+|---|---|
+| `AnalyzerPage` | Coordina el flujo y mantiene el estado: carga y resultado. Es el único que conoce a los demás |
+| `ImageUploadForm` | Muestra el selector y el botón. Emite el archivo elegido, o `null`, al pulsar "Analizar" |
+| `ResultsSection` | Muestra la imagen y las etiquetas que recibe, con el porcentaje |
+| `LoadingOverlay` | Muestra el spinner sobre toda la pantalla |
+| `validateImage` | Función pura que devuelve el problema del archivo, si lo hay |
+| `AnalyzeApi` | Envía la imagen y convierte los errores HTTP en un mensaje para el usuario |
+| `ToastService` y `ToastContainer` | Guardan y muestran los mensajes |
+
+Detalles relevantes:
+
+- El botón "Analizar" permanece activo sin archivo, para que el toast pueda explicar qué falta (CA-11).
+- Durante la carga, el contenido de la página recibe el atributo `inert`, que también bloquea el teclado (CA-12).
+- La imagen se muestra con una URL local (`URL.createObjectURL`), que se libera al reemplazarla o al destruir el componente.
+- El porcentaje se formatea con el `PercentPipe` de Angular, sin decimales.
+
+### 4.2 Backend
+
+```mermaid
+flowchart LR
+    REQ[Petición] --> UP[uploadImage]
+    UP --> CT[AnalyzeController]
+    CT --> SV[AnalyzeService]
+    SV --> VAL[validateImage]
+    SV --> IA{{ImageAnalyzer}}
+    GVA[GoogleVisionAnalyzer] -.implementa.-> IA
+    UP & CT -.errores.-> EH[errorHandler]
+```
+
+| Componente | Responsabilidad |
+|---|---|
+| `server` | Lee la configuración, crea las dependencias e inicia el servidor |
+| `createApp` | Construye la aplicación Express con las dependencias que recibe, sin abrir un puerto. Facilita las pruebas |
+| `loadConfig` | Lee y valida las variables de entorno |
+| `uploadImage` | Extrae el archivo con Multer, en memoria y con límite de tamaño |
+| `AnalyzeController` | Toma la imagen de la petición, llama a `AnalyzeService` y responde `200` con `tags`. No contiene reglas de negocio |
+| `AnalyzeService` | Ejecuta el caso de uso: valida la imagen y obtiene sus etiquetas mediante `ImageAnalyzer`. No conoce Express ni Google |
+| `validateImage` | Función pura que comprueba que hay contenido y que es JPEG o PNG |
+| `ImageAnalyzer` | Interfaz: recibe los bytes de la imagen y devuelve etiquetas |
+| `GoogleVisionAnalyzer` | Construye la petición a Vision, aplica el tiempo máximo y convierte respuestas y fallos al modelo propio |
+| `AppError` | Error con código interno, estado HTTP y mensaje público |
+| `errorHandler` | Convierte cualquier error al formato estándar y lo registra |
+
+Los errores del servicio y del adaptador se propagan por el controlador hasta `errorHandler`. El controlador no los captura.
+
+Aplicación de SOLID:
+
+| Principio | Aplicación |
+|---|---|
+| Responsabilidad única | HTTP en el controlador, caso de uso en el servicio y formato de Google en el adaptador |
+| Abierto/cerrado | Un proveedor nuevo es otra implementación de `ImageAnalyzer`, sin cambiar el servicio |
+| Sustitución de Liskov | Toda implementación devuelve `Tag[]` y lanza `AppError`, también la falsa de las pruebas |
+| Segregación de interfaces | `ImageAnalyzer` tiene un solo método |
+| Inversión de dependencias | El servicio recibe `ImageAnalyzer` y el controlador recibe el servicio, ambos por constructor. `server` crea las implementaciones |
+
+### 4.3 Servicios externos e integraciones
+
+**Google Cloud Vision**, con detección de etiquetas y autenticación por API key. Solo `GoogleVisionAnalyzer` conoce su formato.
+
+Contrato comprobado en la documentación oficial el 2026-12-17:
+
+| Aspecto | Valor | Fuente |
+|---|---|---|
+| Operación | `POST https://vision.googleapis.com/v1/images:annotate`, con la característica `LABEL_DETECTION` y la imagen en base64 | [Etiquetas](https://docs.cloud.google.com/vision/docs/labels) |
+| Campos de cada etiqueta | `description` pasa a `label` y `score`, entre 0 y 1, pasa a `confidence`. El campo `confidence` de Vision está obsoleto | [AnnotateImageResponse](https://docs.cloud.google.com/vision/docs/reference/rest/v1/AnnotateImageResponse) |
+| Cantidad de etiquetas | 10 como máximo si no se indica `maxResults` | [Etiquetas](https://docs.cloud.google.com/vision/docs/labels) |
+| Idioma | Solo inglés | [Etiquetas](https://docs.cloud.google.com/vision/docs/labels) |
+| Errores por imagen | Campo `error` dentro de la respuesta de cada imagen. Se comprueba aunque la petición HTTP sea correcta | [AnnotateImageResponse](https://docs.cloud.google.com/vision/docs/reference/rest/v1/AnnotateImageResponse) |
+| Límites | 20 MB por imagen y 10 MB por petición JSON. Una imagen de 2 MB ocupa cerca de 2,8 MB en base64 | [Cuotas](https://docs.cloud.google.com/vision/quotas) |
+| Cuota | 1800 peticiones por minuto y proyecto | [Cuotas](https://docs.cloud.google.com/vision/quotas) |
+| Costo | 1000 unidades gratuitas al mes. Cada característica aplicada a una imagen es una unidad | [Precios](https://cloud.google.com/vision/pricing) |
+| Facturación | La guía de configuración pide verificar que esté activada en el proyecto | [Configuración](https://docs.cloud.google.com/vision/docs/setup) |
+
+Google recomienda imágenes de al menos 640 × 480 px para detectar etiquetas. No se valida, porque ninguna fuente lo pide, pero se menciona en el README.
+
+**Pendiente (P-01): autenticación con API key.** El diseño envía la clave en la cabecera `x-goog-api-key`, la forma que Google [recomienda](https://docs.cloud.google.com/docs/authentication/api-keys-use) para las API que las aceptan. Esa misma guía advierte que no todas lo hacen, y las páginas de Vision consultadas solo muestran OAuth. Debe comprobarse con una petición real antes de H1.5. Si no funciona, la alternativa es una cuenta de servicio, que requiere la aprobación del usuario porque cambia ARQ.
+
+Se usa la cantidad de etiquetas por defecto del proveedor, porque ninguna fuente la define.
+
+**Cambio de proveedor.** `AnalyzeService` solo conoce la interfaz `ImageAnalyzer`, definida en §7. Para usar otro servicio, como Imagga u OpenAI:
+
+1. Crear una clase que implemente `ImageAnalyzer` y convierta las respuestas y los fallos del proveedor a `Tag[]` y `AppError`.
+2. Crear esa clase en `server`, en lugar de `GoogleVisionAnalyzer`. Es el único lugar que elige la implementación.
+3. Cambiar la variable de entorno de la API key en `loadConfig`, `.env.example` y el README.
+
+El controlador, el servicio, el contrato de la API y el frontend no cambian. Para mantenerlo así, ningún tipo ni nombre de Google puede aparecer en `ImageAnalyzer` ni en `AnalyzeService`.
+
+### 4.4 Persistencia y almacenamiento (si aplica)
+
+No aplica. La imagen existe en memoria solo durante la petición.
+
+## 5. Estructura de carpetas
+
+### 5.1 Organización del repositorio
+
+```text
+image-analyzer-node/
+├── backend/
+│   ├── src/
+│   │   ├── analyze/
+│   │   │   ├── analyze.controller.ts
+│   │   │   ├── analyze.routes.ts
+│   │   │   ├── analyze.service.ts
+│   │   │   ├── upload-image.middleware.ts
+│   │   │   └── validate-image.ts
+│   │   ├── vision/
+│   │   │   ├── image-analyzer.ts
+│   │   │   └── google-vision-analyzer.ts
+│   │   ├── errors/
+│   │   │   ├── app-error.ts
+│   │   │   └── error-handler.middleware.ts
+│   │   ├── config.ts
+│   │   ├── app.ts
+│   │   └── server.ts
+│   ├── .env.example
+│   └── package.json
+├── frontend/
+│   ├── src/app/
+│   │   ├── analyzer/
+│   │   │   ├── analyzer-page.ts
+│   │   │   ├── image-upload-form.ts
+│   │   │   ├── results-section.ts
+│   │   │   ├── loading-overlay.ts
+│   │   │   ├── analyze-api.ts
+│   │   │   ├── analysis.model.ts
+│   │   │   └── validate-image.ts
+│   │   ├── toast/
+│   │   │   ├── toast.service.ts
+│   │   │   └── toast-container.ts
+│   │   └── app.ts
+│   ├── proxy.conf.json
+│   └── package.json
+├── docs/
+├── .gitignore
+├── CHANGELOG.md
+├── PROJECT_STATUS.md
+└── README.md
+```
+
+### 5.2 Responsabilidad de carpetas y archivos
+
+| Ruta | Responsabilidad |
+|---|---|
+| `backend/src/analyze/` | El análisis de imágenes: ruta, recepción, controlador, servicio y validación |
+| `backend/src/vision/` | La interfaz `ImageAnalyzer` y su implementación con Google |
+| `backend/src/errors/` | Modelo de error y su conversión a HTTP |
+| `frontend/src/app/analyzer/` | La única funcionalidad de la interfaz |
+| `frontend/src/app/toast/` | Notificaciones, independientes del análisis |
+| `frontend/proxy.conf.json` | Envío de `/api` al backend en desarrollo |
+
+Cada archivo de pruebas se ubica junto al código que prueba: `*.test.ts` en el backend y `*.spec.ts`, la convención de Angular, en el frontend. Los nombres que genere Angular CLI tienen preferencia sobre los de este árbol.
+
+## 6. Diseño de API
+
+### 6.1 Convenciones
+
+- Prefijo `/api` y respuestas en JSON con codificación UTF-8.
+- Las respuestas correctas devuelven directamente el recurso. Los errores usan el formato de §8.1.
+- Sin autenticación, porque ninguna fuente la pide.
+
+### 6.2 Endpoints
+
+| Método y ruta | Propósito | Origen |
+|---|---|---|
+| `POST /api/analyze` | Analizar una imagen | Requerido por el documento |
+
+No se proponen más endpoints.
+
+### 6.3 Contratos Request / Response
+
+#### `POST /api/analyze`
+
+| Aspecto | Valor |
+|---|---|
+| Autenticación | Ninguna |
+| Content-Type | `multipart/form-data` |
+| Parámetros de ruta y query | Ninguno |
+| Efectos secundarios | Consume una unidad de la cuota de Vision. No guarda datos |
+
+**Request**
+
+| Campo | Tipo | Obligatorio | Validaciones |
+|---|---|---|---|
+| `image` | Archivo | Sí | Uno solo, no vacío, 2 MB como máximo y contenido JPEG o PNG |
+
+El nombre `image` es una decisión de diseño, porque las fuentes no lo definen.
+
+```bash
+curl -F "image=@perro.jpg" http://localhost:3000/api/analyze
+```
+
+**Response `200 OK`**
+
+```json
+{
+  "tags": [
+    { "label": "Dog", "confidence": 0.98 },
+    { "label": "Golden Retriever", "confidence": 0.95 },
+    { "label": "Park", "confidence": 0.91 },
+    { "label": "Grass", "confidence": 0.88 }
+  ]
+}
+```
+
+Sin etiquetas detectadas:
+
+```json
+{ "tags": [] }
+```
+
+**Errores:** `400`, `413`, `415`, `500`, `502`, `503` y `504`, descritos en §8.2. Ejemplo de `415`:
+
+```json
+{
+  "error": {
+    "code": "UNSUPPORTED_IMAGE_FORMAT",
+    "message": "El archivo debe ser una imagen JPG, JPEG o PNG."
+  }
+}
+```
+
+## 7. Modelos de datos y DTOs
+
+| Modelo | Campo | Tipo | Nulo | Descripción |
+|---|---|---|---|---|
+| `Tag` | `label` | string | No | Etiqueta tal como la devuelve Vision |
+| | `confidence` | number | No | Entre 0 y 1 |
+| `AnalyzeResponse` | `tags` | `Tag[]` | No | Puede estar vacío. Conserva el orden de Vision |
+| `ErrorResponse` | `error.code` | string | No | Código estable para programas |
+| | `error.message` | string | No | Texto en español para el usuario |
+
+`Tag` y los tipos de respuesta se declaran en ambas aplicaciones. Son pocos campos y compartirlos exigiría un tercer paquete.
+
+Interfaz del proveedor:
+
+```ts
+interface ImageAnalyzer {
+  analyze(image: Buffer): Promise<Tag[]>;
+}
+```
+
+## 8. Manejo de errores
+
+### 8.1 Formato estándar de error
+
+Decisión de diseño, porque las fuentes no definen un formato:
+
+```json
+{ "error": { "code": "IMAGE_REQUIRED", "message": "Selecciona una imagen para analizar." } }
+```
+
+No se incluyen `details` ni `requestId`: la interfaz solo necesita un mensaje y no hay varios servicios que correlacionar.
+
+### 8.2 Catálogo de errores
+
+| Situación | Capa | HTTP | Código | Mensaje |
+|---|---|---|---|---|
+| Falta la imagen o está vacía | `uploadImage`, `validateImage` | 400 | `IMAGE_REQUIRED` | Selecciona una imagen para analizar. |
+| No es multipart, el campo es incorrecto o hay varios archivos | `uploadImage` | 400 | `INVALID_REQUEST` | La solicitud no es válida. |
+| Ruta inexistente | `createApp` | 404 | `NOT_FOUND` | El recurso solicitado no existe. |
+| Supera 2 MB | `uploadImage` | 413 | `IMAGE_TOO_LARGE` | La imagen no puede superar los 2 MB. |
+| El contenido no es JPEG ni PNG | `validateImage` | 415 | `UNSUPPORTED_IMAGE_FORMAT` | El archivo debe ser una imagen JPG, JPEG o PNG. |
+| Error no previsto | `errorHandler` | 500 | `INTERNAL_ERROR` | Ocurrió un error inesperado. Inténtalo de nuevo. |
+| Vision rechaza la petición, informa de un error en la imagen o responde algo no válido | `GoogleVisionAnalyzer` | 502 | `AI_SERVICE_ERROR` | No se pudo analizar la imagen. |
+| Sin conexión con Vision, cuota agotada o error 5xx del proveedor | `GoogleVisionAnalyzer` | 503 | `AI_SERVICE_UNAVAILABLE` | El servicio de análisis no está disponible. Inténtalo más tarde. |
+| Vision supera el tiempo máximo | `GoogleVisionAnalyzer` | 504 | `AI_SERVICE_TIMEOUT` | El análisis tardó demasiado. Inténtalo de nuevo. |
+
+No hay reintentos automáticos: el usuario puede repetir el análisis y así no se consume cuota adicional.
+
+### 8.3 Comportamiento del frontend
+
+| Situación | Toast | Resultados |
+|---|---|---|
+| Archivo no válido antes de enviar | El mismo mensaje del catálogo | Se conservan |
+| Error con el formato estándar | `error.message` | Vacíos |
+| Sin conexión con el backend | No se pudo conectar con el servidor. | Vacíos |
+| Error con otro formato | Ocurrió un error inesperado. Inténtalo de nuevo. | Vacíos |
+| Respuesta correcta sin etiquetas | No se detectaron etiquetas en la imagen. | Imagen sin lista |
+
+En todos los casos se retira el spinner y se desbloquea la interfaz. Con el proxy de desarrollo, un backend detenido puede llegar como un error 5xx sin el formato estándar. H2.4 debe comprobar ese caso y tratarlo como falta de conexión.
+
+## 9. Validaciones y seguridad
+
+| Validación | Frontend | Backend |
+|---|---|---|
+| Existencia | Hay un archivo elegido | Existe el campo `image` y no está vacío |
+| Tamaño | `file.size` | Límite de Multer, que detiene la lectura al superarlo |
+| Formato | Extensión y tipo declarados | Primeros bytes del contenido: firma JPEG o PNG |
+
+La validación del frontend mejora la experiencia. La del backend es la que protege el sistema.
+
+Otras medidas:
+
+- La API key se lee de una variable de entorno y nunca se registra ni se devuelve.
+- Se recomienda restringir la clave a Cloud Vision en la consola de Google Cloud.
+- Los errores no exponen trazas ni respuestas del proveedor.
+- Se desactiva la cabecera `X-Powered-By`.
+- Las etiquetas se muestran con la interpolación de Angular, que escapa el HTML.
+
+El endpoint no limita la cantidad de peticiones. Es suficiente para uso local, pero debería añadirse un límite antes de publicarlo en internet, porque cualquiera podría consumir la cuota.
+
+## 10. Configuración y variables de entorno
+
+| Variable | Obligatoria | Valor por defecto | Descripción |
+|---|---|---|---|
+| `GOOGLE_VISION_API_KEY` | Sí | Ninguno | API key con acceso a Cloud Vision |
+| `PORT` | No | `3000` | Puerto del backend |
+
+- Los valores reales van en `backend/.env`, excluido de Git. `backend/.env.example` muestra los nombres, sin valores secretos.
+- Node.js carga el archivo con su opción nativa `--env-file`, sin `dotenv`.
+- El tamaño máximo (2 097 152 bytes) y el tiempo de espera (10 segundos) son constantes en el código, porque no cambian entre entornos.
+- El frontend no necesita variables. Si se cambia `PORT`, también debe cambiarse `proxy.conf.json`.
+
+## 11. Logging y observabilidad
+
+El backend escribe en la consola, sin librería adicional:
+
+- El inicio del servidor, con su puerto.
+- Cada error 5xx, con su código interno y su causa técnica.
+
+No se registran la API key, el contenido de la imagen ni el nombre del archivo. Métricas y trazas quedan fuera por ser una aplicación local.
+
+## 12. Estrategia de pruebas
+
+Se sigue el ciclo de TDD: escribir una prueba que falle, hacerla pasar con el código mínimo y refactorizar.
+
+| Nivel | Qué cubre | Herramientas |
+|---|---|---|
+| Unitarias del backend | Configuración, `AnalyzeService` con un `ImageAnalyzer` falso, validación del contenido, y conversión de respuestas y fallos de Vision con `fetch` simulado | Vitest |
+| Integración del backend | Endpoint completo con un `ImageAnalyzer` falso | Vitest, Supertest |
+| Unitarias del frontend | `validateImage`, `ToastService` y `AnalyzeApi` con HTTP simulado | Pruebas de Angular CLI |
+| Componentes del frontend | Formulario, resultados, carga y flujo de `AnalyzerPage` | Pruebas de Angular CLI |
+| Manuales | Vision real, diseño responsivo y README desde un clon limpio | Navegador |
+
+Las pruebas automatizadas no usan la red ni necesitan una API key. No se añaden pruebas E2E automatizadas: hay un solo flujo, cubierto por `AnalyzerPage` y la revisión manual.
+
+## 13. Despliegue y ejecución local (si aplica)
+
+El despliegue y Docker están fuera del alcance. Para la ejecución local:
+
+| Aplicación | Instalación | Ejecución | Dirección |
+|---|---|---|---|
+| Backend | `npm ci` en `backend/` y crear `.env` | `npm run dev` | `http://localhost:3000` |
+| Frontend | `npm ci` en `frontend/` | `npm start` | `http://localhost:4200` |
+
+Ambos proyectos ofrecen también `npm test`, `npm run lint` y `npm run build`.
+
+## 14. Decisiones pendientes y riesgos técnicos
+
+| Punto | Efecto | Resolución |
+|---|---|---|
+| P-01. Uso de API key con Vision sin confirmar | Puede cambiar `GoogleVisionAnalyzer` y la configuración, no la API propia | Probar una petición real antes de H1.5 |
+| `.claude/settings.json` impide a Claude leer `backend/.env.*`, lo que incluye `.env.example` | Claude podría no poder revisar ese archivo, que no contiene secretos | El usuario lo crea o ajusta la regla en H1.1 |
+
+Los riesgos generales están en el [análisis §10](01_ANALISIS_Y_PLANIFICACION.md#10-riesgos-dependencias-y-mitigaciones).
+
+## 15. Relación con requerimientos
+
+| Requisito | Solución |
+|---|---|
+| RF-001 | `analyze.routes`, `uploadImage` |
+| RF-002 | `uploadImage`, `AnalyzeService`, `validateImage` del backend |
+| RF-003 | `AnalyzeService`, `ImageAnalyzer`, `GoogleVisionAnalyzer` |
+| RF-004 | `AnalyzeController`, `AnalyzeResponse` |
+| RF-005 | `AnalyzerPage`, `ImageUploadForm` |
+| RF-006 | `validateImage` del frontend |
+| RF-007 | `AnalyzeApi` |
+| RF-008 | `LoadingOverlay`, `inert` en `AnalyzerPage` |
+| RF-009 | `ResultsSection` |
+| RF-010 | `AnalyzerPage` |
+| RF-011 | `ToastService`, `ToastContainer` |
+| RF-012 | `AppError`, `errorHandler`, `AnalyzeApi` |
+| RNF-001, RNF-002, RNF-004 | Responsabilidades de §4 y decisiones DA-03, DA-04 y DA-05 |
+| RNF-003 | §12 |
+| RNF-005 | Clases responsivas de Tailwind |
+| RNF-006 | `loadConfig`, §10 |
+| RNF-007 | Flujo de §3.3 y mensajes de §8.3 |
+| RT-001 a RT-004 | DA-01, §4.3 |
+| RT-005 | §6.3 |

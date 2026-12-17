@@ -1,0 +1,97 @@
+# Estado del proyecto
+
+> Última actualización: 2026-12-17
+> Hito actual: **H0, Preparación**. Siguiente subtarea: **H1.1**
+
+Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICACION.md), [diseño](docs/02_DISENO_DE_ARQUITECTURA.md) y [changelog](CHANGELOG.md).
+
+## Resumen de hitos
+
+| Hito | Resultado | Depende de | Estado |
+|---|---|---|---|
+| H0. Preparación | Documentación aprobada y ambos proyectos creados | Ninguno | 🟡 |
+| H1. API de análisis | `POST /api/analyze` completo y comprobado con Vision real | H0 | ⚪ |
+| H2. Interfaz de usuario | Flujo completo en el navegador | H0, H1 | ⚪ |
+| H3. Verificación y entrega | Diseño responsivo revisado, README y repositorio listo | H1, H2 | ⚪ |
+
+**Estados:** ⚪ Pendiente · 🟡 En curso · 🟢 Completado · 🔴 Bloqueado
+
+## Cómo se trabaja cada subtarea
+
+1. Crear la rama desde `develop` actualizada.
+2. Desarrollar solo esa subtarea, con pruebas escritas antes que el código.
+3. Actualizar `CHANGELOG.md` si el cambio es relevante y marcar la subtarea como 🟢, dentro del mismo pull request.
+4. Abrir el pull request hacia `develop` y esperar a que se integre antes de empezar la siguiente.
+
+Cada subtarea cambia unas 200 líneas como máximo, con pruebas y sin contar archivos generados. Si va a superar ese límite, se divide antes de programar y se actualiza su tabla.
+
+## Cuándo se completa un hito
+
+- Todas sus subtareas están integradas en `develop`.
+- Las pruebas y los linters pasan en ambas aplicaciones.
+- Se cumplen sus criterios de aceptación, además de CA-19 (Git), CA-20 (pruebas) y CA-21 (changelog), comunes a todos.
+- `develop` se integra en `main` mediante un pull request.
+
+## H0. Preparación
+
+| ID | Subtarea | Rama | Criterios | Estado |
+|---|---|---|---|---|
+| H0.1 | Documentos de análisis, diseño y seguimiento | `docs/requirement-analysis` | CA-21 | 🟢 |
+| H0.2 | `.gitignore` que excluye dependencias, compilados y `.env` | `chore/h0-gitignore` | CA-09 | 🟢 |
+| H0.3 | Proyecto backend con Express y TypeScript que se inicia, con una prueba y linter | `chore/h0-backend-setup` | CA-20 | 🟢 |
+| H0.4 | Proyecto frontend con Angular y Tailwind que se inicia, con una prueba y linter | `chore/h0-frontend-setup` | CA-20 | 🟢 |
+| H0.5 | README inicial con instalación y ejecución, y guía `CLAUDE.md` para Claude Code | `docs/h0-readme` | CA-18 (parcial) | 🟢 |
+
+## H1. API de análisis
+
+| ID | Subtarea | Rama | Criterios | Estado |
+|---|---|---|---|---|
+| H1.1 | Configuración validada al iniciar, con `.env.example` | `feature/h1-config` | CA-09 | ⚪ |
+| H1.2 | Formato estándar de error para rutas inexistentes y fallos inesperados | `feature/h1-error-handler` | CA-22 | ⚪ |
+| H1.3 | Recepción de la imagen, con rechazo si falta, es muy grande o la petición está mal formada | `feature/h1-upload` | CA-02, CA-03, CA-08 | ⚪ |
+| H1.4 | Rechazo de archivos cuyo contenido no es JPEG ni PNG | `feature/h1-image-format` | CA-04 | ⚪ |
+| H1.5 | Adaptador que obtiene las etiquetas de Vision. Antes, resolver P-01 | `feature/h1-vision-adapter` | CA-01, CA-05 | ⚪ |
+| H1.6 | Conversión de los fallos y demoras de Vision en errores propios | `feature/h1-vision-errors` | CA-06, CA-07 | ⚪ |
+| H1.7 | `AnalyzeService`, que valida la imagen y obtiene sus etiquetas | `feature/h1-analyze-service` | CA-01, CA-04, CA-05 | ⚪ |
+| H1.8 | `POST /api/analyze` con su controlador, conectado de extremo a extremo, con pruebas de integración | `feature/h1-analyze-endpoint` | CA-01 a CA-08 | ⚪ |
+| H1.9 | Comprobación manual con Vision real, con el resultado anotado aquí | `docs/h1-vision-check` | CA-01 | ⚪ |
+
+## H2. Interfaz de usuario
+
+| ID | Subtarea | Rama | Criterios | Estado |
+|---|---|---|---|---|
+| H2.1 | Validación de existencia, tamaño y formato del archivo | `feature/h2-image-validator` | CA-11 | ⚪ |
+| H2.2 | Notificaciones toast | `feature/h2-toast` | CA-11, CA-15, CA-16 | ⚪ |
+| H2.3 | Pantalla inicial con el formulario, que avisa si el archivo no es válido | `feature/h2-upload-form` | CA-10, CA-11 | ⚪ |
+| H2.4 | Servicio que envía la imagen e interpreta los errores, con proxy de desarrollo | `feature/h2-analyze-api` | CA-15 | ⚪ |
+| H2.5 | Indicador de carga a pantalla completa | `feature/h2-loading-overlay` | CA-12 | ⚪ |
+| H2.6 | Sección de resultados con imagen, etiquetas y porcentajes | `feature/h2-results` | CA-13 | ⚪ |
+| H2.7 | Flujo del primer análisis, con bloqueo de la interfaz y avisos | `feature/h2-analyze-flow` | CA-12, CA-13, CA-15, CA-16 | ⚪ |
+| H2.8 | Reinicio de resultados en los análisis siguientes | `feature/h2-reanalyze` | CA-14 | ⚪ |
+
+## H3. Verificación y entrega
+
+| ID | Subtarea | Rama | Criterios | Estado |
+|---|---|---|---|---|
+| H3.1 | Interfaz revisada y ajustada a 360, 768 y 1280 px | `feature/h3-responsive` | CA-17 | ⚪ |
+| H3.2 | README con instalación, ejecución, variables de entorno e idioma de las etiquetas | `docs/h3-readme` | CA-18 | ⚪ |
+| H3.3 | Revisión manual final desde un clon limpio, con Vision real y acceso al repositorio | `docs/h3-final-check` | CA-01 a CA-19, CA-22 | ⚪ |
+
+## Bloqueos y riesgos abiertos
+
+| Punto | Afecta a | Acción |
+|---|---|---|
+| Hace falta un proyecto de Google Cloud con Vision habilitado y una API key | P-01, H1.9, H3.3 | El usuario lo crea antes de H1.5 |
+| P-01: la documentación no confirma que Vision acepte API keys | H1.5 | Probar una petición real. Detalle en el [diseño §4.3](docs/02_DISENO_DE_ARQUITECTURA.md#43-servicios-externos-e-integraciones) |
+| La configuración de Claude no permite leer `backend/.env.example` | H1.1 | El usuario crea el archivo o ajusta la regla |
+
+## Fuera del alcance
+
+Docker, traducción de etiquetas, autenticación, persistencia, despliegue y CI/CD. Los motivos están en el [análisis §2.3](docs/01_ANALISIS_Y_PLANIFICACION.md#23-fuera-del-alcance).
+
+## Cómo mantener este archivo
+
+- Actualizar el estado de la subtarea, la fecha y la siguiente subtarea en el mismo pull request.
+- Marcar 🟡 al empezar, 🟢 al terminar y 🔴 si algo impide continuar. En ese caso, añadir el motivo a los bloqueos.
+- Marcar como completado solo lo que se haya comprobado.
+- Si cambia el alcance, actualizar primero el análisis y después esta tabla.
