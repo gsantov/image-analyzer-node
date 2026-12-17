@@ -25,6 +25,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Servicio de análisis, que valida la imagen antes de enviarla al proveedor, para no gastar cuota en archivos incorrectos. Aún no está conectado a la API.
 - `POST /api/analyze`, que recibe una imagen y devuelve sus etiquetas. Conecta la recepción, la validación y el análisis con Vision. **[API]**
 - Validación de la imagen en el frontend, para avisar al usuario antes de enviarla. Aún no está conectada a la interfaz.
+- Avisos toast para los mensajes al usuario, que se cierran solos a los 5 segundos o con un botón.
 
 #### Security
 
