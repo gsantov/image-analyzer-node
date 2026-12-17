@@ -1,0 +1,15 @@
+# Changelog
+
+Cambios relevantes del proyecto, del más reciente al más antiguo.
+
+El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Los cambios se agrupan por fecha mientras no haya versiones publicadas. Se indica **[API]**, **[Arquitectura]** o **[Dependencias]** cuando un cambio afecta a esas áreas.
+
+## [Sin publicar]
+
+### 2026-12-17
+
+#### Added
+
+- Análisis de requerimientos, con criterios de aceptación y plan por fases, para acordar el alcance antes de programar.
+- Diseño de arquitectura, con la estructura del proyecto, el contrato de `POST /api/analyze` y el catálogo de errores. **[Arquitectura]** **[API]**
+- Estado del proyecto, con los hitos divididos en subtareas, para seguir el avance.
