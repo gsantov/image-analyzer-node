@@ -1,8 +1,21 @@
+import { AnalyzeService } from './analyze/analyze.service.js';
 import { createApp } from './app.js';
+import { loadConfig, type Config } from './config.js';
+import { GoogleVisionAnalyzer } from './vision/google-vision-analyzer.js';
 
-const PORT = 3000;
+function readConfigOrExit(): Config {
+  try {
+    return loadConfig(process.env);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  }
+}
 
-createApp().listen(PORT, (error) => {
+const { googleVisionApiKey, port } = readConfigOrExit();
+const analyzeService = new AnalyzeService(new GoogleVisionAnalyzer(googleVisionApiKey));
+
+createApp(analyzeService).listen(port, (error) => {
   if (error) throw error;
-  console.log(`Servidor iniciado en http://localhost:${PORT}`);
+  console.log(`Servidor iniciado en http://localhost:${port}`);
 });

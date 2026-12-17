@@ -50,7 +50,8 @@ En el frontend, `AnalyzerPage` coordina el flujo y guarda el estado con signals.
 1. Crear la rama que indica `PROJECT_STATUS.md` desde `develop` actualizada.
 2. Desarrollar solo esa subtarea, con TDD (skill `test-driven-development`) y unas 200 líneas como máximo, sin contar archivos generados. Si va a superarlas, dividirla antes.
 3. En el mismo pull request, marcar la subtarea como 🟢 y añadir los cambios relevantes a `CHANGELOG.md`.
-4. Abrir el pull request hacia `develop` y esperar a que el usuario lo integre antes de empezar la siguiente.
+4. Mostrar los cambios al usuario, sin commit, y esperar su aprobación. Si pide correcciones, aplicarlas y volver a mostrarlos.
+5. Solo con su aprobación, hacer los commits, subir la rama y abrir el pull request hacia `develop`. Esperar a que lo integre antes de empezar la siguiente.
 
 Al completar un hito, `develop` se integra en `main` con otro pull request.
 

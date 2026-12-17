@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 > Última actualización: 2026-12-17
-> Hito actual: **H0, Preparación**. Siguiente subtarea: **H1.1**
+> Hito actual: **H1, API de análisis**. Siguiente subtarea: **H2.1**
 
 Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICACION.md), [diseño](docs/02_DISENO_DE_ARQUITECTURA.md) y [changelog](CHANGELOG.md).
 
@@ -9,8 +9,8 @@ Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICA
 
 | Hito | Resultado | Depende de | Estado |
 |---|---|---|---|
-| H0. Preparación | Documentación aprobada y ambos proyectos creados | Ninguno | 🟡 |
-| H1. API de análisis | `POST /api/analyze` completo y comprobado con Vision real | H0 | ⚪ |
+| H0. Preparación | Documentación aprobada y ambos proyectos creados | Ninguno | 🟢 |
+| H1. API de análisis | `POST /api/analyze` completo y comprobado con Vision real | H0 | 🟡 |
 | H2. Interfaz de usuario | Flujo completo en el navegador | H0, H1 | ⚪ |
 | H3. Verificación y entrega | Diseño responsivo revisado, README y repositorio listo | H1, H2 | ⚪ |
 
@@ -21,7 +21,8 @@ Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICA
 1. Crear la rama desde `develop` actualizada.
 2. Desarrollar solo esa subtarea, con pruebas escritas antes que el código.
 3. Actualizar `CHANGELOG.md` si el cambio es relevante y marcar la subtarea como 🟢, dentro del mismo pull request.
-4. Abrir el pull request hacia `develop` y esperar a que se integre antes de empezar la siguiente.
+4. Revisar los cambios antes de hacer commit. El usuario debe aprobarlos.
+5. Hacer los commits, abrir el pull request hacia `develop` y esperar a que se integre antes de empezar la siguiente.
 
 Cada subtarea cambia unas 200 líneas como máximo, con pruebas y sin contar archivos generados. Si va a superar ese límite, se divide antes de programar y se actualiza su tabla.
 
@@ -46,15 +47,27 @@ Cada subtarea cambia unas 200 líneas como máximo, con pruebas y sin contar arc
 
 | ID | Subtarea | Rama | Criterios | Estado |
 |---|---|---|---|---|
-| H1.1 | Configuración validada al iniciar, con `.env.example` | `feature/h1-config` | CA-09 | ⚪ |
-| H1.2 | Formato estándar de error para rutas inexistentes y fallos inesperados | `feature/h1-error-handler` | CA-22 | ⚪ |
-| H1.3 | Recepción de la imagen, con rechazo si falta, es muy grande o la petición está mal formada | `feature/h1-upload` | CA-02, CA-03, CA-08 | ⚪ |
-| H1.4 | Rechazo de archivos cuyo contenido no es JPEG ni PNG | `feature/h1-image-format` | CA-04 | ⚪ |
-| H1.5 | Adaptador que obtiene las etiquetas de Vision. Antes, resolver P-01 | `feature/h1-vision-adapter` | CA-01, CA-05 | ⚪ |
-| H1.6 | Conversión de los fallos y demoras de Vision en errores propios | `feature/h1-vision-errors` | CA-06, CA-07 | ⚪ |
-| H1.7 | `AnalyzeService`, que valida la imagen y obtiene sus etiquetas | `feature/h1-analyze-service` | CA-01, CA-04, CA-05 | ⚪ |
-| H1.8 | `POST /api/analyze` con su controlador, conectado de extremo a extremo, con pruebas de integración | `feature/h1-analyze-endpoint` | CA-01 a CA-08 | ⚪ |
-| H1.9 | Comprobación manual con Vision real, con el resultado anotado aquí | `docs/h1-vision-check` | CA-01 | ⚪ |
+| H1.1 | Configuración validada al iniciar, con `.env.example` | `feature/h1-config` | CA-09 | 🟢 |
+| H1.2 | Formato estándar de error para rutas inexistentes y fallos inesperados | `feature/h1-error-handler` | CA-22 | 🟢 |
+| H1.3 | Recepción de la imagen, con rechazo si falta, es muy grande o la petición está mal formada | `feature/h1-upload` | CA-02, CA-03, CA-08 | 🟢 |
+| H1.4 | Rechazo de archivos vacíos o cuyo contenido no es JPEG ni PNG | `feature/h1-image-format` | CA-02, CA-04 | 🟢 |
+| H1.5 | Adaptador que obtiene las etiquetas de Vision | `feature/h1-vision-adapter` | CA-01, CA-05 | 🟢 |
+| H1.6 | Conversión de los fallos y demoras de Vision en errores propios | `feature/h1-vision-errors` | CA-06, CA-07 | 🟢 |
+| H1.7 | `AnalyzeService`, que valida la imagen y obtiene sus etiquetas | `feature/h1-analyze-service` | CA-01, CA-04, CA-05 | 🟢 |
+| H1.8 | `POST /api/analyze` con su controlador, conectado de extremo a extremo, con pruebas de integración | `feature/h1-analyze-endpoint` | CA-01 a CA-08 | 🟢 |
+| H1.9 | Comprobación manual con Vision real, con el resultado anotado aquí | `docs/h1-vision-check` | CA-01 | 🟢 |
+
+**Comprobación con Vision real (H1.9), 2026-12-17.** Se enviaron estos archivos a `POST /api/analyze`:
+
+| Archivo | Resultado |
+|---|---|
+| Foto de un perro en JPG | 200, con 10 etiquetas. La primera es `Dog`, con 0.996 |
+| La misma foto en PNG | 200, con las mismas 10 etiquetas y valores muy parecidos |
+| JPG dañado, solo con sus primeros 300 bytes | 502 `AI_SERVICE_ERROR`. Vision informa de `Bad image data` en la consola |
+| Imagen WebP con extensión `.jpg` | 415 `UNSUPPORTED_IMAGE_FORMAT`, sin llamar a Vision |
+| PDF con extensión `.jpg` | 415 `UNSUPPORTED_IMAGE_FORMAT`, sin llamar a Vision |
+
+Los dos análisis correctos tardaron menos de un segundo.
 
 ## H2. Interfaz de usuario
 
@@ -79,11 +92,7 @@ Cada subtarea cambia unas 200 líneas como máximo, con pruebas y sin contar arc
 
 ## Bloqueos y riesgos abiertos
 
-| Punto | Afecta a | Acción |
-|---|---|---|
-| Hace falta un proyecto de Google Cloud con Vision habilitado y una API key | P-01, H1.9, H3.3 | El usuario lo crea antes de H1.5 |
-| P-01: la documentación no confirma que Vision acepte API keys | H1.5 | Probar una petición real. Detalle en el [diseño §4.3](docs/02_DISENO_DE_ARQUITECTURA.md#43-servicios-externos-e-integraciones) |
-| La configuración de Claude no permite leer `backend/.env.example` | H1.1 | El usuario crea el archivo o ajusta la regla |
+No hay bloqueos abiertos.
 
 ## Fuera del alcance
 
