@@ -21,7 +21,8 @@ Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICA
 1. Crear la rama desde `develop` actualizada.
 2. Desarrollar solo esa subtarea, con pruebas escritas antes que el código.
 3. Actualizar `CHANGELOG.md` si el cambio es relevante y marcar la subtarea como 🟢, dentro del mismo pull request.
-4. Abrir el pull request hacia `develop` y esperar a que se integre antes de empezar la siguiente.
+4. Revisar los cambios antes de hacer commit. El usuario debe aprobarlos.
+5. Hacer los commits, abrir el pull request hacia `develop` y esperar a que se integre antes de empezar la siguiente.
 
 Cada subtarea cambia unas 200 líneas como máximo, con pruebas y sin contar archivos generados. Si va a superar ese límite, se divide antes de programar y se actualiza su tabla.
 
