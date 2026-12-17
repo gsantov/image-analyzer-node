@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'express';
 import multer, { MulterError } from 'multer';
 import { AppError } from '../errors/app-error.js';
+import { imageRequired } from './image-required.error.js';
 
 const IMAGE_FIELD = 'image';
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
@@ -26,10 +27,6 @@ function toAppError(error: unknown): AppError {
     return new AppError(413, 'IMAGE_TOO_LARGE', 'La imagen no puede superar los 2 MB.');
   }
   return invalidRequest(error);
-}
-
-function imageRequired(): AppError {
-  return new AppError(400, 'IMAGE_REQUIRED', 'Selecciona una imagen para analizar.');
 }
 
 function invalidRequest(cause?: unknown): AppError {
