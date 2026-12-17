@@ -1,5 +1,7 @@
+import { AnalyzeService } from './analyze/analyze.service.js';
 import { createApp } from './app.js';
 import { loadConfig, type Config } from './config.js';
+import { GoogleVisionAnalyzer } from './vision/google-vision-analyzer.js';
 
 function readConfigOrExit(): Config {
   try {
@@ -10,9 +12,10 @@ function readConfigOrExit(): Config {
   }
 }
 
-const { port } = readConfigOrExit();
+const { googleVisionApiKey, port } = readConfigOrExit();
+const analyzeService = new AnalyzeService(new GoogleVisionAnalyzer(googleVisionApiKey));
 
-createApp().listen(port, (error) => {
+createApp(analyzeService).listen(port, (error) => {
   if (error) throw error;
   console.log(`Servidor iniciado en http://localhost:${port}`);
 });

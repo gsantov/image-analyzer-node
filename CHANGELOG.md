@@ -23,6 +23,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Obtención de etiquetas con Google Cloud Vision, detrás de la interfaz `ImageAnalyzer`, para poder cambiar de proveedor. Aún no está conectada a la API. **[Arquitectura]**
 - Errores propios para los fallos de Vision, que distinguen si el servicio no está disponible, tarda más de 10 segundos o no pudo analizar la imagen. **[API]**
 - Servicio de análisis, que valida la imagen antes de enviarla al proveedor, para no gastar cuota en archivos incorrectos. Aún no está conectado a la API.
+- `POST /api/analyze`, que recibe una imagen y devuelve sus etiquetas. Conecta la recepción, la validación y el análisis con Vision. **[API]**
 
 #### Security
 

@@ -2,7 +2,7 @@
 
 Aplicación web que permite subir una imagen, la analiza con Google Cloud Vision y muestra una lista de etiquetas que describen su contenido, cada una con su porcentaje de confianza.
 
-> **En desarrollo.** Por ahora, ambos proyectos se inician, pero el análisis de imágenes todavía no está disponible. El avance está en [PROJECT_STATUS.md](PROJECT_STATUS.md).
+> **En desarrollo.** La API ya analiza imágenes, pero la interfaz web todavía no está disponible. El avance está en [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Tecnologías
 
@@ -10,7 +10,7 @@ Aplicación web que permite subir una imagen, la analiza con Google Cloud Vision
 |---|---|
 | Frontend | Angular 22, Tailwind CSS 4, TypeScript 6 |
 | Backend | Node.js, Express 5, TypeScript 6 |
-| Análisis de imágenes | Google Cloud Vision (pendiente de integrar) |
+| Análisis de imágenes | Google Cloud Vision |
 | Pruebas y calidad | Vitest, Supertest, ESLint |
 
 ## Requisitos
@@ -47,7 +47,7 @@ Después, completa los valores en `backend/.env`:
 | `GOOGLE_VISION_API_KEY` | Sí | API key de Google Cloud. Sin ella, el backend no se inicia |
 | `PORT` | No | Puerto del backend. Por defecto, `3000` |
 
-Git ignora `backend/.env`. No publiques tu API key y, si es posible, limítala a Cloud Vision en la consola de Google Cloud. La integración con Vision aún no existe, así que la clave todavía no se usa.
+Git ignora `backend/.env`. No publiques tu API key y, si es posible, limítala a Cloud Vision en la consola de Google Cloud.
 
 ## Ejecución local
 
@@ -60,7 +60,15 @@ cd backend
 npm run dev
 ```
 
-El backend aún no tiene rutas, así que responde 404 a cualquier petición.
+Para probar la API sin la interfaz, envía una imagen JPG o PNG de hasta 2 MB:
+
+```bash
+curl -F "image=@foto.jpg" http://localhost:3000/api/analyze
+```
+
+```json
+{ "tags": [{ "label": "Dog", "confidence": 0.98 }] }
+```
 
 **Terminal 2, frontend:**
 
