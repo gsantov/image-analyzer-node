@@ -24,8 +24,9 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Errores propios para los fallos de Vision, que distinguen si el servicio no está disponible, tarda más de 10 segundos o no pudo analizar la imagen. **[API]**
 - Servicio de análisis, que valida la imagen antes de enviarla al proveedor, para no gastar cuota en archivos incorrectos. Aún no está conectado a la API.
 - `POST /api/analyze`, que recibe una imagen y devuelve sus etiquetas. Conecta la recepción, la validación y el análisis con Vision. **[API]**
-- Validación de la imagen en el frontend, para avisar al usuario antes de enviarla. Aún no está conectada a la interfaz.
+- Validación de la imagen en el frontend, para avisar al usuario antes de enviarla.
 - Avisos toast para los mensajes al usuario, que se cierran solos a los 5 segundos o con un botón.
+- Formulario para elegir la imagen, que avisa si el archivo no es válido. Todavía no la envía a la API.
 
 #### Security
 
