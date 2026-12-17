@@ -17,6 +17,7 @@ Aplicación web que permite subir una imagen, la analiza con Google Cloud Vision
 
 - Node.js 22.22.3 o superior de la versión 22, 24.15 o superior de la versión 24, o 26 en adelante.
 - npm, incluido con Node.js.
+- Una API key de Google Cloud con Cloud Vision habilitado.
 
 ## Instalación
 
@@ -30,6 +31,23 @@ npm ci
 cd ../frontend
 npm ci
 ```
+
+## Variables de entorno
+
+El backend lee su configuración de `backend/.env`. Para crearlo, copia el ejemplo desde la raíz del repositorio:
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+Después, completa los valores en `backend/.env`:
+
+| Variable | Obligatoria | Descripción |
+|---|---|---|
+| `GOOGLE_VISION_API_KEY` | Sí | API key de Google Cloud. Sin ella, el backend no se inicia |
+| `PORT` | No | Puerto del backend. Por defecto, `3000` |
+
+Git ignora `backend/.env`. No publiques tu API key y, si es posible, limítala a Cloud Vision en la consola de Google Cloud. La integración con Vision aún no existe, así que la clave todavía no se usa.
 
 ## Ejecución local
 
@@ -52,10 +70,6 @@ npm start
 ```
 
 Después, abre `http://localhost:4200` en el navegador.
-
-## Variables de entorno
-
-Todavía no se necesita ninguna. La integración con Google Cloud Vision requerirá una API key, y sus instrucciones se añadirán aquí en ese momento.
 
 ## Otros comandos
 

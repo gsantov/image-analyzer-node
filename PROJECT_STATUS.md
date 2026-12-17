@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 > Última actualización: 2026-12-17
-> Hito actual: **H0, Preparación**. Siguiente subtarea: **H1.1**
+> Hito actual: **H1, API de análisis**. Siguiente subtarea: **H1.2**
 
 Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICACION.md), [diseño](docs/02_DISENO_DE_ARQUITECTURA.md) y [changelog](CHANGELOG.md).
 
@@ -9,8 +9,8 @@ Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICA
 
 | Hito | Resultado | Depende de | Estado |
 |---|---|---|---|
-| H0. Preparación | Documentación aprobada y ambos proyectos creados | Ninguno | 🟡 |
-| H1. API de análisis | `POST /api/analyze` completo y comprobado con Vision real | H0 | ⚪ |
+| H0. Preparación | Documentación aprobada y ambos proyectos creados | Ninguno | 🟢 |
+| H1. API de análisis | `POST /api/analyze` completo y comprobado con Vision real | H0 | 🟡 |
 | H2. Interfaz de usuario | Flujo completo en el navegador | H0, H1 | ⚪ |
 | H3. Verificación y entrega | Diseño responsivo revisado, README y repositorio listo | H1, H2 | ⚪ |
 
@@ -46,7 +46,7 @@ Cada subtarea cambia unas 200 líneas como máximo, con pruebas y sin contar arc
 
 | ID | Subtarea | Rama | Criterios | Estado |
 |---|---|---|---|---|
-| H1.1 | Configuración validada al iniciar, con `.env.example` | `feature/h1-config` | CA-09 | ⚪ |
+| H1.1 | Configuración validada al iniciar, con `.env.example` | `feature/h1-config` | CA-09 | 🟢 |
 | H1.2 | Formato estándar de error para rutas inexistentes y fallos inesperados | `feature/h1-error-handler` | CA-22 | ⚪ |
 | H1.3 | Recepción de la imagen, con rechazo si falta, es muy grande o la petición está mal formada | `feature/h1-upload` | CA-02, CA-03, CA-08 | ⚪ |
 | H1.4 | Rechazo de archivos cuyo contenido no es JPEG ni PNG | `feature/h1-image-format` | CA-04 | ⚪ |
@@ -83,7 +83,6 @@ Cada subtarea cambia unas 200 líneas como máximo, con pruebas y sin contar arc
 |---|---|---|
 | Hace falta un proyecto de Google Cloud con Vision habilitado y una API key | P-01, H1.9, H3.3 | El usuario lo crea antes de H1.5 |
 | P-01: la documentación no confirma que Vision acepte API keys | H1.5 | Probar una petición real. Detalle en el [diseño §4.3](docs/02_DISENO_DE_ARQUITECTURA.md#43-servicios-externos-e-integraciones) |
-| La configuración de Claude no permite leer `backend/.env.example` | H1.1 | El usuario crea el archivo o ajusta la regla |
 
 ## Fuera del alcance
 

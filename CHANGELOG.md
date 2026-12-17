@@ -16,6 +16,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Proyecto backend con Express y TypeScript, con pruebas (Vitest) y linter (ESLint), como base para la API. Usa TypeScript 6.0 porque `typescript-eslint` aún no admite la versión 7. **[Dependencias]**
 - Proyecto frontend con Angular y Tailwind CSS, con pruebas (Vitest) y linter (ESLint), como base para la interfaz. **[Dependencias]**
 - README inicial, para poder instalar y ejecutar ambos proyectos, y `CLAUDE.md`, con las convenciones del repositorio para Claude Code.
+- Configuración del backend mediante variables de entorno, validada al iniciar: sin `GOOGLE_VISION_API_KEY`, el servidor no arranca e indica qué falta.
 
 #### Security
 

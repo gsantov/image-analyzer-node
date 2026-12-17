@@ -413,7 +413,7 @@ El endpoint no limita la cantidad de peticiones. Es suficiente para uso local, p
 | `PORT` | No | `3000` | Puerto del backend |
 
 - Los valores reales van en `backend/.env`, excluido de Git. `backend/.env.example` muestra los nombres, sin valores secretos.
-- Node.js carga el archivo con su opción nativa `--env-file`, sin `dotenv`.
+- Node.js carga el archivo con su opción nativa `--env-file-if-exists`, sin `dotenv`. Si el archivo no existe, se usan las variables del sistema.
 - El tamaño máximo (2 097 152 bytes) y el tiempo de espera (10 segundos) son constantes en el código, porque no cambian entre entornos.
 - El frontend no necesita variables. Si se cambia `PORT`, también debe cambiarse `proxy.conf.json`.
 
@@ -456,7 +456,6 @@ Ambos proyectos ofrecen también `npm test`, `npm run lint` y `npm run build`.
 | Punto | Efecto | Resolución |
 |---|---|---|
 | P-01. Uso de API key con Vision sin confirmar | Puede cambiar `GoogleVisionAnalyzer` y la configuración, no la API propia | Probar una petición real antes de H1.5 |
-| `.claude/settings.json` impide a Claude leer `backend/.env.*`, lo que incluye `.env.example` | Claude podría no poder revisar ese archivo, que no contiene secretos | El usuario lo crea o ajusta la regla en H1.1 |
 
 Los riesgos generales están en el [análisis §10](01_ANALISIS_Y_PLANIFICACION.md#10-riesgos-dependencias-y-mitigaciones).
 
