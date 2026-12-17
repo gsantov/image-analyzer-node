@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./backend/.env)",
+      "Read(./backend/.env.*)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}
