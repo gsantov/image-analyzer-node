@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 > Última actualización: 2026-12-17
-> Hito actual: **H1, API de análisis**. Siguiente subtarea: **H1.3**
+> Hito actual: **H1, API de análisis**. Siguiente subtarea: **H1.4**
 
 Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICACION.md), [diseño](docs/02_DISENO_DE_ARQUITECTURA.md) y [changelog](CHANGELOG.md).
 
@@ -49,8 +49,8 @@ Cada subtarea cambia unas 200 líneas como máximo, con pruebas y sin contar arc
 |---|---|---|---|---|
 | H1.1 | Configuración validada al iniciar, con `.env.example` | `feature/h1-config` | CA-09 | 🟢 |
 | H1.2 | Formato estándar de error para rutas inexistentes y fallos inesperados | `feature/h1-error-handler` | CA-22 | 🟢 |
-| H1.3 | Recepción de la imagen, con rechazo si falta, es muy grande o la petición está mal formada | `feature/h1-upload` | CA-02, CA-03, CA-08 | ⚪ |
-| H1.4 | Rechazo de archivos cuyo contenido no es JPEG ni PNG | `feature/h1-image-format` | CA-04 | ⚪ |
+| H1.3 | Recepción de la imagen, con rechazo si falta, es muy grande o la petición está mal formada | `feature/h1-upload` | CA-02, CA-03, CA-08 | 🟢 |
+| H1.4 | Rechazo de archivos vacíos o cuyo contenido no es JPEG ni PNG | `feature/h1-image-format` | CA-02, CA-04 | ⚪ |
 | H1.5 | Adaptador que obtiene las etiquetas de Vision. Antes, resolver P-01 | `feature/h1-vision-adapter` | CA-01, CA-05 | ⚪ |
 | H1.6 | Conversión de los fallos y demoras de Vision en errores propios | `feature/h1-vision-errors` | CA-06, CA-07 | ⚪ |
 | H1.7 | `AnalyzeService`, que valida la imagen y obtiene sus etiquetas | `feature/h1-analyze-service` | CA-01, CA-04, CA-05 | ⚪ |
