@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 > Última actualización: 2026-12-17
-> Hito actual: **H0, Preparación**. Siguiente subtarea: **H0.3**
+> Hito actual: **H0, Preparación**. Siguiente subtarea: **H0.4**
 
 Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICACION.md), [diseño](docs/02_DISENO_DE_ARQUITECTURA.md) y [changelog](CHANGELOG.md).
 
@@ -38,7 +38,7 @@ Cada subtarea cambia unas 200 líneas como máximo, con pruebas y sin contar arc
 |---|---|---|---|---|
 | H0.1 | Documentos de análisis, diseño y seguimiento | `docs/requirement-analysis` | CA-21 | 🟢 |
 | H0.2 | `.gitignore` que excluye dependencias, compilados y `.env` | `chore/h0-gitignore` | CA-09 | 🟢 |
-| H0.3 | Proyecto backend con Express y TypeScript que se inicia, con una prueba y linter | `chore/h0-backend-setup` | CA-20 | ⚪ |
+| H0.3 | Proyecto backend con Express y TypeScript que se inicia, con una prueba y linter | `chore/h0-backend-setup` | CA-20 | 🟢 |
 | H0.4 | Proyecto frontend con Angular y Tailwind que se inicia, con una prueba y linter | `chore/h0-frontend-setup` | CA-20 | ⚪ |
 
 ## H1. API de análisis

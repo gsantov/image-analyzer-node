@@ -13,6 +13,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Análisis de requerimientos, con criterios de aceptación y plan por fases, para acordar el alcance antes de programar.
 - Diseño de arquitectura, con la estructura del proyecto, el contrato de `POST /api/analyze` y el catálogo de errores. **[Arquitectura]** **[API]**
 - Estado del proyecto, con los hitos divididos en subtareas, para seguir el avance.
+- Proyecto backend con Express y TypeScript, con pruebas (Vitest) y linter (ESLint), como base para la API. Usa TypeScript 6.0 porque `typescript-eslint` aún no admite la versión 7. **[Dependencias]**
 
 #### Security
 
