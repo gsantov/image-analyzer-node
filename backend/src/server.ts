@@ -1,8 +1,18 @@
 import { createApp } from './app.js';
+import { loadConfig, type Config } from './config.js';
 
-const PORT = 3000;
+function readConfigOrExit(): Config {
+  try {
+    return loadConfig(process.env);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  }
+}
 
-createApp().listen(PORT, (error) => {
+const { port } = readConfigOrExit();
+
+createApp().listen(port, (error) => {
   if (error) throw error;
-  console.log(`Servidor iniciado en http://localhost:${PORT}`);
+  console.log(`Servidor iniciado en http://localhost:${port}`);
 });
