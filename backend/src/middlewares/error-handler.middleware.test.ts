@@ -1,7 +1,7 @@
 import express from 'express';
 import request from 'supertest';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { AppError } from './app-error.js';
+import { AppError } from '../errors/app-error.js';
 import { errorHandler } from './error-handler.middleware.js';
 
 const log = vi.spyOn(console, 'error');

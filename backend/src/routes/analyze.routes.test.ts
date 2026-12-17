@@ -5,9 +5,9 @@ import {
   analysisFailed,
   serviceTimeout,
   serviceUnavailable,
-} from '../vision/ai-service.errors.js';
-import type { Tag } from '../vision/image-analyzer.js';
-import { AnalyzeService } from './analyze.service.js';
+} from '../errors/ai-service.errors.js';
+import type { Tag } from '../providers/image-analyzer.js';
+import { AnalyzeService } from '../services/analyze.service.js';
 
 const JPEG_IMAGE = Buffer.from([0xff, 0xd8, 0xff, 0x00]);
 const PNG_IMAGE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]);

@@ -29,7 +29,9 @@ Documentos que mandan sobre el código, en español como todo el proyecto:
 
 ## Arquitectura
 
-Flujo previsto en el backend: `uploadImage` (Multer) → `AnalyzeController` → `AnalyzeService` → `ImageAnalyzer`.
+Ambos proyectos se organizan por tipo de pieza (`services/`, `validators/`, `components/`...), con cada prueba junto a su archivo. La estructura completa está en el diseño, §5.
+
+Flujo del backend: `uploadImage` (Multer) → `AnalyzeController` → `AnalyzeService` → `ImageAnalyzer`.
 
 - El controlador solo trata HTTP. El servicio contiene el caso de uso, incluida la validación del contenido, y no conoce Express.
 - `ImageAnalyzer` es una interfaz para poder cambiar de proveedor de IA. Ningún tipo ni nombre de Google puede aparecer en ella ni en `AnalyzeService`: solo en `GoogleVisionAnalyzer`.

@@ -1,7 +1,7 @@
 import type { RequestHandler } from 'express';
 import multer, { MulterError } from 'multer';
 import { AppError } from '../errors/app-error.js';
-import { imageRequired } from './image-required.error.js';
+import { imageRequired } from '../errors/image-required.error.js';
 
 const IMAGE_FIELD = 'image';
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;

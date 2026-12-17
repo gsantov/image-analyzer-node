@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { AnalyzerPage } from './analyzer/analyzer-page';
-import { ToastContainer } from './toast/toast-container';
+import { AnalyzerPage } from './pages/analyzer/analyzer-page';
+import { ToastContainer } from './components/toast-container/toast-container';
 
 @Component({
   selector: 'app-root',

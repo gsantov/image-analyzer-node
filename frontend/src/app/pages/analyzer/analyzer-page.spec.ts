@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ToastService } from '../toast/toast.service';
+import { ToastService } from '../../services/toast.service';
 import { AnalyzerPage } from './analyzer-page';
-import { ImageUploadForm } from './image-upload-form';
+import { ImageUploadForm } from '../../components/image-upload-form/image-upload-form';
 
 describe('AnalyzerPage', () => {
   let fixture: ComponentFixture<AnalyzerPage>;

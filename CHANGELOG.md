@@ -28,6 +28,10 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Avisos toast para los mensajes al usuario, que se cierran solos a los 5 segundos o con un botón.
 - Formulario para elegir la imagen, que avisa si el archivo no es válido. Todavía no la envía a la API.
 
+#### Refactored
+
+- Archivos de ambos proyectos organizados en carpetas por tipo de pieza, como `services/` o `components/`, para encontrarlos con más facilidad. **[Arquitectura]**
+
 #### Security
 
 - `.gitignore` que excluye los archivos `.env`, para no publicar la API key por accidente. También excluye dependencias y compilados.
