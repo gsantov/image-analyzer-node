@@ -1,9 +1,9 @@
 import express, { type Express } from 'express';
-import { AnalyzeController } from './analyze/analyze.controller.js';
-import { createAnalyzeRoutes } from './analyze/analyze.routes.js';
-import type { AnalyzeService } from './analyze/analyze.service.js';
+import { AnalyzeController } from './controllers/analyze.controller.js';
+import { createAnalyzeRoutes } from './routes/analyze.routes.js';
+import type { AnalyzeService } from './services/analyze.service.js';
 import { AppError } from './errors/app-error.js';
-import { errorHandler } from './errors/error-handler.middleware.js';
+import { errorHandler } from './middlewares/error-handler.middleware.js';
 
 export function createApp(analyzeService: AnalyzeService): Express {
   const app = express();

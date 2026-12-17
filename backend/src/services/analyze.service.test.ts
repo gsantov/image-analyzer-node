@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { ImageAnalyzer, Tag } from '../vision/image-analyzer.js';
+import type { ImageAnalyzer, Tag } from '../providers/image-analyzer.js';
 import { AnalyzeService } from './analyze.service.js';
 
 const JPEG_IMAGE = Buffer.from([0xff, 0xd8, 0xff, 0x00]);

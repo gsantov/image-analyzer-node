@@ -1,5 +1,5 @@
-import type { ImageAnalyzer, Tag } from '../vision/image-analyzer.js';
-import { validateImage } from './validate-image.js';
+import type { ImageAnalyzer, Tag } from '../providers/image-analyzer.js';
+import { validateImage } from '../validators/validate-image.js';
 
 export class AnalyzeService {
   constructor(private readonly imageAnalyzer: ImageAnalyzer) {}

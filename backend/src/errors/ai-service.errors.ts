@@ -1,4 +1,4 @@
-import { AppError } from '../errors/app-error.js';
+import { AppError } from './app-error.js';
 
 export function analysisFailed(cause: unknown): AppError {
   return new AppError(502, 'AI_SERVICE_ERROR', 'No se pudo analizar la imagen.', { cause });

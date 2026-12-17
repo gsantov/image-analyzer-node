@@ -1,7 +1,7 @@
-import { AnalyzeService } from './analyze/analyze.service.js';
+import { AnalyzeService } from './services/analyze.service.js';
 import { createApp } from './app.js';
-import { loadConfig, type Config } from './config.js';
-import { GoogleVisionAnalyzer } from './vision/google-vision-analyzer.js';
+import { loadConfig, type Config } from './config/config.js';
+import { GoogleVisionAnalyzer } from './providers/google-vision/google-vision-analyzer.js';
 
 function readConfigOrExit(): Config {
   try {

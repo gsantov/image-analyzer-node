@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
-import { ToastService } from '../toast/toast.service';
-import { ImageUploadForm } from './image-upload-form';
-import { validateImage } from './validate-image';
+import { ToastService } from '../../services/toast.service';
+import { ImageUploadForm } from '../../components/image-upload-form/image-upload-form';
+import { validateImage } from '../../validators/validate-image';
 
 @Component({
   selector: 'app-analyzer-page',
