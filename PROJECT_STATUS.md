@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 > Última actualización: 2026-12-17
-> Hito actual: **H1, API de análisis**. Siguiente subtarea: **H1.9**
+> Hito actual: **H1, API de análisis**. Siguiente subtarea: **H2.1**
 
 Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICACION.md), [diseño](docs/02_DISENO_DE_ARQUITECTURA.md) y [changelog](CHANGELOG.md).
 
@@ -55,7 +55,19 @@ Cada subtarea cambia unas 200 líneas como máximo, con pruebas y sin contar arc
 | H1.6 | Conversión de los fallos y demoras de Vision en errores propios | `feature/h1-vision-errors` | CA-06, CA-07 | 🟢 |
 | H1.7 | `AnalyzeService`, que valida la imagen y obtiene sus etiquetas | `feature/h1-analyze-service` | CA-01, CA-04, CA-05 | 🟢 |
 | H1.8 | `POST /api/analyze` con su controlador, conectado de extremo a extremo, con pruebas de integración | `feature/h1-analyze-endpoint` | CA-01 a CA-08 | 🟢 |
-| H1.9 | Comprobación manual con Vision real, con el resultado anotado aquí | `docs/h1-vision-check` | CA-01 | ⚪ |
+| H1.9 | Comprobación manual con Vision real, con el resultado anotado aquí | `docs/h1-vision-check` | CA-01 | 🟢 |
+
+**Comprobación con Vision real (H1.9), 2026-12-17.** Se enviaron estos archivos a `POST /api/analyze`:
+
+| Archivo | Resultado |
+|---|---|
+| Foto de un perro en JPG | 200, con 10 etiquetas. La primera es `Dog`, con 0.996 |
+| La misma foto en PNG | 200, con las mismas 10 etiquetas y valores muy parecidos |
+| JPG dañado, solo con sus primeros 300 bytes | 502 `AI_SERVICE_ERROR`. Vision informa de `Bad image data` en la consola |
+| Imagen WebP con extensión `.jpg` | 415 `UNSUPPORTED_IMAGE_FORMAT`, sin llamar a Vision |
+| PDF con extensión `.jpg` | 415 `UNSUPPORTED_IMAGE_FORMAT`, sin llamar a Vision |
+
+Los dos análisis correctos tardaron menos de un segundo.
 
 ## H2. Interfaz de usuario
 

@@ -70,6 +70,8 @@ curl -F "image=@foto.jpg" http://localhost:3000/api/analyze
 { "tags": [{ "label": "Dog", "confidence": 0.98 }] }
 ```
 
+El backend comprueba el contenido del archivo, no su nombre. Algunas imágenes descargadas de internet son WebP aunque terminen en `.jpg`, y se rechazan con un error 415. Para usarlas, ábrelas en un editor y guárdalas como JPG o PNG.
+
 **Terminal 2, frontend:**
 
 ```bash
