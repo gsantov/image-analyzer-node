@@ -17,6 +17,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Proyecto frontend con Angular y Tailwind CSS, con pruebas (Vitest) y linter (ESLint), como base para la interfaz. **[Dependencias]**
 - README inicial, para poder instalar y ejecutar ambos proyectos, y `CLAUDE.md`, con las convenciones del repositorio para Claude Code.
 - Configuración del backend mediante variables de entorno, validada al iniciar: sin `GOOGLE_VISION_API_KEY`, el servidor no arranca e indica qué falta.
+- Formato único para los errores de la API, con un código y un mensaje para el usuario. Los detalles técnicos solo se registran en el servidor. **[API]**
 
 #### Security
 
