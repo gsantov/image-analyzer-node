@@ -408,7 +408,7 @@ No hay reintentos automáticos: el usuario puede repetir el análisis y así no 
 | Error con otro formato | Ocurrió un error inesperado. Inténtalo de nuevo. | Vacíos |
 | Respuesta correcta sin etiquetas | No se detectaron etiquetas en la imagen. | Imagen sin lista |
 
-En todos los casos se retira el spinner y se desbloquea la interfaz. Con el proxy de desarrollo, un backend detenido puede llegar como un error 5xx sin el formato estándar. H2.5 debe comprobar ese caso y tratarlo como falta de conexión.
+En todos los casos se retira el spinner y se desbloquea la interfaz. Con el proxy de desarrollo, un backend detenido llega como un 502 vacío. Por eso, un error 5xx sin el formato estándar se trata como falta de conexión.
 
 ## 9. Validaciones y seguridad
 

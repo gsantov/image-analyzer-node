@@ -27,6 +27,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Validación de la imagen en el frontend, para avisar al usuario antes de enviarla.
 - Avisos toast para los mensajes al usuario, que se cierran solos a los 5 segundos o con un botón.
 - Formulario para elegir la imagen, que avisa si el archivo no es válido. Todavía no la envía a la API.
+- Servicio del frontend que envía la imagen a la API y convierte los errores en mensajes para el usuario, con un proxy para el desarrollo. Aún no está conectado al formulario.
 
 #### Refactored
 
