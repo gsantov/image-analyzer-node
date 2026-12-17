@@ -40,6 +40,7 @@ Cada subtarea cambia unas 200 líneas como máximo, con pruebas y sin contar arc
 | H0.2 | `.gitignore` que excluye dependencias, compilados y `.env` | `chore/h0-gitignore` | CA-09 | 🟢 |
 | H0.3 | Proyecto backend con Express y TypeScript que se inicia, con una prueba y linter | `chore/h0-backend-setup` | CA-20 | 🟢 |
 | H0.4 | Proyecto frontend con Angular y Tailwind que se inicia, con una prueba y linter | `chore/h0-frontend-setup` | CA-20 | 🟢 |
+| H0.5 | README inicial con instalación y ejecución, y guía `CLAUDE.md` para Claude Code | `docs/h0-readme` | CA-18 (parcial) | 🟢 |
 
 ## H1. API de análisis
 
