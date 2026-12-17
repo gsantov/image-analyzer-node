@@ -179,7 +179,7 @@ Contrato comprobado en la documentación oficial el 2026-12-17:
 
 Google recomienda imágenes de al menos 640 × 480 px para detectar etiquetas. No se valida, porque ninguna fuente lo pide, pero se menciona en el README.
 
-**Pendiente (P-01): autenticación con API key.** El diseño envía la clave en la cabecera `x-goog-api-key`, la forma que Google [recomienda](https://docs.cloud.google.com/docs/authentication/api-keys-use) para las API que las aceptan. Esa misma guía advierte que no todas lo hacen, y las páginas de Vision consultadas solo muestran OAuth. Debe comprobarse con una petición real antes de H1.5. Si no funciona, la alternativa es una cuenta de servicio, que requiere la aprobación del usuario porque cambia ARQ.
+**Autenticación (P-01, resuelto).** La API key se envía en la cabecera `x-goog-api-key`, la forma que Google [recomienda](https://docs.cloud.google.com/docs/authentication/api-keys-use). Las páginas de Vision consultadas solo muestran OAuth, así que se comprobó con una petición real el 2026-12-17: Vision aceptó la clave y devolvió las etiquetas con los campos previstos.
 
 Se usa la cantidad de etiquetas por defecto del proveedor, porque ninguna fuente la define.
 
@@ -453,9 +453,7 @@ Ambos proyectos ofrecen también `npm test`, `npm run lint` y `npm run build`.
 
 ## 14. Decisiones pendientes y riesgos técnicos
 
-| Punto | Efecto | Resolución |
-|---|---|---|
-| P-01. Uso de API key con Vision sin confirmar | Puede cambiar `GoogleVisionAnalyzer` y la configuración, no la API propia | Probar una petición real antes de H1.5 |
+No quedan decisiones pendientes.
 
 Los riesgos generales están en el [análisis §10](01_ANALISIS_Y_PLANIFICACION.md#10-riesgos-dependencias-y-mitigaciones).
 

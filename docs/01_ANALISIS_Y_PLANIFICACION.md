@@ -309,7 +309,7 @@ CA-19, CA-20 y CA-21 se aplican a todas las fases.
 3. **Frontend**, sobre un contrato de API ya comprobado.
 4. **Verificación y entrega**.
 
-La API key solo se necesita en las comprobaciones manuales: P-01 antes de H1.5, H1.9 y H3.3. El resto del desarrollo usa respuestas simuladas.
+La API key solo se necesita en las comprobaciones manuales: H1.9 y H3.3. El resto del desarrollo usa respuestas simuladas.
 
 ### 9.3 Estrategia de pruebas por fase
 
@@ -324,10 +324,10 @@ La API key solo se necesita en las comprobaciones manuales: P-01 antes de H1.5, 
 
 | ID | Riesgo o dependencia | Impacto | Mitigación |
 |---|---|---|---|
-| R-01 | No disponer de un proyecto de Google Cloud con Vision habilitado y una API key | Bloquea la comprobación de P-01, H1.9 y H3.3 | Crearlo durante H0. El resto avanza con respuestas simuladas |
+| R-01 | No disponer de un proyecto de Google Cloud con Vision habilitado y una API key | Bloquea H1.9 y H3.3 | **Resuelto:** el proyecto y la clave están disponibles |
 | R-02 | Superar la capa gratuita: 1000 unidades al mes, con un cobro por imagen y característica analizada | Costo o errores de cuota | Una sola característica por imagen y pruebas automatizadas sin llamadas reales |
 | R-03 | Publicar la API key por accidente | Uso indebido y costos | `.gitignore` antes que cualquier código, archivo de ejemplo sin valores y clave restringida a Vision |
-| R-04 | Vision no acepta la API key (P-01) | Habría que autenticarse con una cuenta de servicio, lo que cambia ARQ, la configuración y el README | Probar una petición real antes de H1.5. El adaptador aísla el resto del sistema |
+| R-04 | Vision no acepta la API key (P-01) | Habría que autenticarse con una cuenta de servicio, lo que cambia ARQ, la configuración y el README | **Resuelto:** Vision la aceptó en una petición real |
 | R-05 | Etiquetas en inglés dentro de una interfaz en español | Puede sorprender al evaluador | Explicarlo en el README |
 | R-06 | Incompatibilidades entre versiones recientes de las herramientas | Retraso en H0 | Usar las versiones que instala Angular CLI y fijarlas con `package-lock.json` |
 
@@ -357,9 +357,7 @@ Los puntos que las fuentes no precisaban se propusieron como supuestos y el usua
 
 ### Pendiente
 
-| ID | Punto | Cuándo se resuelve |
-|---|---|---|
-| P-01 | Confirmar que Vision acepta la API key. La documentación oficial consultada no lo afirma ni lo descarta, ver el [diseño §4.3](02_DISENO_DE_ARQUITECTURA.md#43-servicios-externos-e-integraciones) | Con una petición real antes de H1.5 |
+No quedan preguntas pendientes. P-01, si Vision acepta la API key, se resolvió con una petición real el 2026-12-17: la acepta.
 
 ## 12. Matriz de trazabilidad
 

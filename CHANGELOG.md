@@ -20,6 +20,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Formato único para los errores de la API, con un código y un mensaje para el usuario. Los detalles técnicos solo se registran en el servidor. **[API]**
 - Recepción de la imagen en memoria con Multer, que rechaza las peticiones sin imagen, de más de 2 MB o mal formadas. Aún no está conectada a la API. **[Dependencias]**
 - Validación de la imagen por su contenido, que rechaza los archivos vacíos y los que no son JPEG ni PNG, aunque su nombre indique otra cosa.
+- Obtención de etiquetas con Google Cloud Vision, detrás de la interfaz `ImageAnalyzer`, para poder cambiar de proveedor. Aún no está conectada a la API. **[Arquitectura]**
 
 #### Security
 
