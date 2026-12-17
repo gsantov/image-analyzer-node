@@ -1,0 +1,23 @@
+# Dependencias
+node_modules/
+
+# Compilados y caché
+dist/
+.angular/
+*.tsbuildinfo
+
+# Pruebas
+coverage/
+
+# Variables de entorno: solo se versiona el ejemplo, sin valores secretos
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Configuración personal
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
