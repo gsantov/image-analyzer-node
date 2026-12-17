@@ -21,6 +21,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Recepción de la imagen en memoria con Multer, que rechaza las peticiones sin imagen, de más de 2 MB o mal formadas. Aún no está conectada a la API. **[Dependencias]**
 - Validación de la imagen por su contenido, que rechaza los archivos vacíos y los que no son JPEG ni PNG, aunque su nombre indique otra cosa.
 - Obtención de etiquetas con Google Cloud Vision, detrás de la interfaz `ImageAnalyzer`, para poder cambiar de proveedor. Aún no está conectada a la API. **[Arquitectura]**
+- Errores propios para los fallos de Vision, que distinguen si el servicio no está disponible, tarda más de 10 segundos o no pudo analizar la imagen. **[API]**
 
 #### Security
 
