@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { afterNextRender, Component, inject, Injector, signal, viewChild } from '@angular/core';
 import { Tag } from '../../models/analysis.model';
 import { AnalyzeApi } from '../../services/analyze-api';
 import { ToastService } from '../../services/toast.service';
@@ -22,9 +22,17 @@ interface AnalysisResult {
       [attr.inert]="loading() ? '' : null"
     >
       <h1 class="text-center text-2xl font-bold">Analizador de Imágenes</h1>
-      <app-image-upload-form (analyze)="analyze($event)" />
       @if (result(); as result) {
         <app-results-section [image]="result.image" [tags]="result.tags" />
+        <button
+          type="button"
+          class="cursor-pointer rounded-lg bg-blue-700 px-4 py-3 font-medium text-white hover:bg-blue-800"
+          (click)="startNewAnalysis()"
+        >
+          Nuevo análisis
+        </button>
+      } @else {
+        <app-image-upload-form (analyze)="analyze($event)" />
       }
     </main>
     @if (loading()) {
@@ -35,6 +43,8 @@ interface AnalysisResult {
 export class AnalyzerPage {
   private readonly analyzeApi = inject(AnalyzeApi);
   private readonly toastService = inject(ToastService);
+  private readonly injector = inject(Injector);
+  private readonly uploadForm = viewChild(ImageUploadForm);
 
   protected readonly loading = signal(false);
   protected readonly result = signal<AnalysisResult | null>(null);
@@ -48,8 +58,6 @@ export class AnalyzerPage {
     // validateImage ya avisa de la falta de archivo: esta línea solo informa a TypeScript.
     if (!file) return;
 
-    // Se quitan aquí, y no al validar, para conservarlos si el archivo nuevo no es válido.
-    this.result.set(null);
     this.loading.set(true);
     try {
       const tags = await this.analyzeApi.analyze(file);
@@ -60,5 +68,11 @@ export class AnalyzerPage {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  protected startNewAnalysis(): void {
+    this.result.set(null);
+    // El botón pulsado desaparece: el foco pasa al selector del formulario, que se muestra de nuevo.
+    afterNextRender(() => this.uploadForm()?.focus(), { injector: this.injector });
   }
 }
