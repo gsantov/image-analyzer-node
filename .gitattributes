@@ -1,0 +1,6 @@
+# Saltos de línea LF en todos los sistemas, como esperan Prettier y los scripts
+* text=auto eol=lf
+
+# Nunca convertir
+*.pdf binary
+*.ico binary

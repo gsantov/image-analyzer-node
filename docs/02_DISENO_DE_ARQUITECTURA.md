@@ -19,6 +19,7 @@ Definir los componentes, contratos y estructura necesarios para implementar los 
 | DA-07 | En desarrollo, el proxy de Angular envía `/api` al backend | Decisión de diseño | Evita configurar CORS | Middleware `cors` |
 | DA-08 | Toast propio, con un servicio y un componente | Decisión de diseño | Es pequeño y no depende de que una librería admita la versión de Angular | `ngx-toastr` |
 | DA-09 | Estado del frontend con signals en la página | Decisión de diseño | Hay una sola pantalla | NgRx |
+| DA-10 | Carpetas por tipo de pieza en ambos proyectos | USR | Con una sola funcionalidad, es más fácil encontrar cada archivo | Carpetas por funcionalidad, que mezclaban todos los tipos |
 
 ## 3. Arquitectura general
 
@@ -118,7 +119,7 @@ Detalles relevantes:
 - El botón "Analizar" permanece activo sin archivo, para que el toast pueda explicar qué falta (CA-11).
 - Durante la carga, el contenido de la página recibe el atributo `inert`, que también bloquea el teclado (CA-12).
 - La imagen se muestra con una URL local (`URL.createObjectURL`), que se libera al reemplazarla o al destruir el componente.
-- El porcentaje se formatea con el `PercentPipe` de Angular, sin decimales.
+- El porcentaje se formatea con el `PercentPipe` de Angular, con hasta 8 decimales, para mostrar el valor de Vision sin redondear (D-07).
 
 ### 4.2 Backend
 
@@ -199,46 +200,62 @@ No aplica. La imagen existe en memoria solo durante la petición.
 
 ### 5.1 Organización del repositorio
 
+Cada proyecto se organiza por tipo de pieza, para que la carpeta indique qué contiene cada archivo:
+
 ```text
 image-analyzer-node/
 ├── backend/
 │   ├── src/
-│   │   ├── analyze/
-│   │   │   ├── analyze.controller.ts
-│   │   │   ├── analyze.routes.ts
-│   │   │   ├── analyze.service.ts
+│   │   ├── config/
+│   │   │   └── config.ts
+│   │   ├── routes/
+│   │   │   └── analyze.routes.ts
+│   │   ├── middlewares/
 │   │   │   ├── upload-image.middleware.ts
+│   │   │   └── error-handler.middleware.ts
+│   │   ├── controllers/
+│   │   │   └── analyze.controller.ts
+│   │   ├── services/
+│   │   │   └── analyze.service.ts
+│   │   ├── validators/
 │   │   │   └── validate-image.ts
-│   │   ├── vision/
+│   │   ├── providers/
 │   │   │   ├── image-analyzer.ts
-│   │   │   └── google-vision-analyzer.ts
+│   │   │   └── google-vision/
+│   │   │       └── google-vision-analyzer.ts
 │   │   ├── errors/
 │   │   │   ├── app-error.ts
-│   │   │   └── error-handler.middleware.ts
-│   │   ├── config.ts
+│   │   │   ├── image-required.error.ts
+│   │   │   └── ai-service.errors.ts
 │   │   ├── app.ts
 │   │   └── server.ts
 │   ├── .env.example
 │   └── package.json
 ├── frontend/
 │   ├── src/app/
-│   │   ├── analyzer/
-│   │   │   ├── analyzer-page.ts
-│   │   │   ├── image-upload-form.ts
-│   │   │   ├── results-section.ts
-│   │   │   ├── loading-overlay.ts
+│   │   ├── pages/
+│   │   │   └── analyzer/
+│   │   │       └── analyzer-page.ts
+│   │   ├── components/
+│   │   │   ├── image-upload-form/
+│   │   │   ├── results-section/
+│   │   │   ├── loading-overlay/
+│   │   │   └── toast-container/
+│   │   ├── services/
 │   │   │   ├── analyze-api.ts
-│   │   │   ├── analysis.model.ts
+│   │   │   └── toast.service.ts
+│   │   ├── models/
+│   │   │   └── analysis.model.ts
+│   │   ├── validators/
 │   │   │   └── validate-image.ts
-│   │   ├── toast/
-│   │   │   ├── toast.service.ts
-│   │   │   └── toast-container.ts
 │   │   └── app.ts
 │   ├── proxy.conf.json
 │   └── package.json
 ├── docs/
+├── .gitattributes
 ├── .gitignore
 ├── CHANGELOG.md
+├── CLAUDE.md
 ├── PROJECT_STATUS.md
 └── README.md
 ```
@@ -247,11 +264,19 @@ image-analyzer-node/
 
 | Ruta | Responsabilidad |
 |---|---|
-| `backend/src/analyze/` | El análisis de imágenes: ruta, recepción, controlador, servicio y validación |
-| `backend/src/vision/` | La interfaz `ImageAnalyzer` y su implementación con Google |
-| `backend/src/errors/` | Modelo de error y su conversión a HTTP |
-| `frontend/src/app/analyzer/` | La única funcionalidad de la interfaz |
-| `frontend/src/app/toast/` | Notificaciones, independientes del análisis |
+| `backend/src/config/` | Lectura y validación de las variables de entorno |
+| `backend/src/routes/` | Rutas HTTP y los middlewares que usa cada una |
+| `backend/src/middlewares/` | Recepción de la imagen y respuesta a los errores |
+| `backend/src/controllers/` | Traducción entre HTTP y los servicios |
+| `backend/src/services/` | Casos de uso, sin dependencias de Express ni de Google |
+| `backend/src/validators/` | Reglas sobre la imagen, como funciones puras |
+| `backend/src/providers/` | La interfaz `ImageAnalyzer` y una carpeta por cada proveedor |
+| `backend/src/errors/` | Error base y errores propios de la aplicación |
+| `frontend/src/app/pages/` | Páginas, que coordinan el flujo |
+| `frontend/src/app/components/` | Piezas visuales, cada una en su carpeta |
+| `frontend/src/app/services/` | Comunicación con la API y avisos |
+| `frontend/src/app/models/` | Tipos de datos compartidos |
+| `frontend/src/app/validators/` | Reglas sobre la imagen antes de enviarla |
 | `frontend/proxy.conf.json` | Envío de `/api` al backend en desarrollo |
 
 Cada archivo de pruebas se ubica junto al código que prueba: `*.test.ts` en el backend y `*.spec.ts`, la convención de Angular, en el frontend. Los nombres que genere Angular CLI tienen preferencia sobre los de este árbol.
@@ -383,7 +408,7 @@ No hay reintentos automáticos: el usuario puede repetir el análisis y así no 
 | Error con otro formato | Ocurrió un error inesperado. Inténtalo de nuevo. | Vacíos |
 | Respuesta correcta sin etiquetas | No se detectaron etiquetas en la imagen. | Imagen sin lista |
 
-En todos los casos se retira el spinner y se desbloquea la interfaz. Con el proxy de desarrollo, un backend detenido puede llegar como un error 5xx sin el formato estándar. H2.4 debe comprobar ese caso y tratarlo como falta de conexión.
+En todos los casos se retira el spinner y se desbloquea la interfaz. Con el proxy de desarrollo, un backend detenido llega como un 502 vacío. Por eso, un error 5xx sin el formato estándar se trata como falta de conexión.
 
 ## 9. Validaciones y seguridad
 

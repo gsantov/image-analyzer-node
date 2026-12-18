@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { expect, test } from 'vitest';
-import { AnalyzeService } from './analyze/analyze.service.js';
+import { AnalyzeService } from './services/analyze.service.js';
 import { createApp } from './app.js';
 
 const app = createApp(new AnalyzeService({ analyze: async () => [] }));

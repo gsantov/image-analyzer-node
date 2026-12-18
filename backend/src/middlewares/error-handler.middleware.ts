@@ -1,5 +1,5 @@
 import type { ErrorRequestHandler } from 'express';
-import { AppError } from './app-error.js';
+import { AppError } from '../errors/app-error.js';
 
 // Express solo reconoce un manejador de errores si declara los cuatro parámetros.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars

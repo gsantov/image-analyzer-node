@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import type { AnalyzeService } from './analyze.service.js';
+import type { AnalyzeService } from '../services/analyze.service.js';
 
 export class AnalyzeController {
   constructor(private readonly analyzeService: AnalyzeService) {}

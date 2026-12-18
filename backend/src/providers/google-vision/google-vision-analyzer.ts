@@ -1,6 +1,6 @@
-import { AppError } from '../errors/app-error.js';
-import type { ImageAnalyzer, Tag } from './image-analyzer.js';
-import { analysisFailed, serviceTimeout, serviceUnavailable } from './ai-service.errors.js';
+import { AppError } from '../../errors/app-error.js';
+import type { ImageAnalyzer, Tag } from '../image-analyzer.js';
+import { analysisFailed, serviceTimeout, serviceUnavailable } from '../../errors/ai-service.errors.js';
 
 const VISION_URL = 'https://vision.googleapis.com/v1/images:annotate';
 const DEFAULT_TIMEOUT_MS = 10_000;

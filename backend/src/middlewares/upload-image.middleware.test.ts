@@ -1,7 +1,7 @@
 import express from 'express';
 import request from 'supertest';
 import { expect, test } from 'vitest';
-import { errorHandler } from '../errors/error-handler.middleware.js';
+import { errorHandler } from './error-handler.middleware.js';
 import { uploadImage } from './upload-image.middleware.js';
 
 const TWO_MEGABYTES = 2_097_152;
