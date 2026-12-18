@@ -3,6 +3,7 @@ import { App } from './app';
 
 describe('App', () => {
   it('muestra un aviso al analizar un archivo que no es una imagen admitida', async () => {
+    Object.assign(URL, { createObjectURL: () => 'blob:gif', revokeObjectURL: () => undefined });
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;

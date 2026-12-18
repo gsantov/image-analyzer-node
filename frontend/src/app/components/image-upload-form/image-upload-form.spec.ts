@@ -9,6 +9,7 @@ describe('ImageUploadForm', () => {
   let emittedFiles: (File | null)[];
 
   beforeEach(async () => {
+    Object.assign(URL, { createObjectURL: () => 'blob:foto', revokeObjectURL: vi.fn() });
     fixture = TestBed.createComponent(ImageUploadForm);
     element = fixture.nativeElement;
     emittedFiles = [];
@@ -17,7 +18,12 @@ describe('ImageUploadForm', () => {
   });
 
   const fileInput = () => element.querySelector<HTMLInputElement>('input[type=file]')!;
-  const dropZone = () => fileInput().labels![0]!;
+  const dropZone = () => element.querySelector('label[for=image]');
+  const preview = () => element.querySelector('[data-testid=preview]');
+  const buttonNamed = (name: string) =>
+    [...element.querySelectorAll('button')].find(
+      (button) => (button.getAttribute('aria-label') ?? button.textContent?.trim()) === name,
+    );
   const analyzeButton = () => element.querySelector<HTMLButtonElement>('button[type=submit]')!;
 
   const choose = async (files: File[]) => {
@@ -28,16 +34,16 @@ describe('ImageUploadForm', () => {
   const dragEvent = (type: string, files: File[] = []) => {
     const event = new Event(type, { bubbles: true, cancelable: true });
     Object.defineProperty(event, 'dataTransfer', { value: { files } });
-    dropZone().dispatchEvent(event);
+    dropZone()!.dispatchEvent(event);
     return event;
   };
 
   it('ofrece una zona para arrastrar o seleccionar la imagen, con los formatos admitidos', () => {
-    expect(dropZone().textContent).toContain('Arrastra una imagen aquí');
-    expect(dropZone().textContent).toContain('selecciona un archivo');
-    expect(dropZone().textContent).toContain('Elegir una imagen');
-    expect(dropZone().textContent).toContain('Desde tu galería o con la cámara');
-    expect(dropZone().textContent).toContain('JPG o PNG · máximo 2 MB');
+    expect(dropZone()?.textContent).toContain('Arrastra una imagen aquí');
+    expect(dropZone()?.textContent).toContain('selecciona un archivo');
+    expect(dropZone()?.textContent).toContain('Elegir una imagen');
+    expect(dropZone()?.textContent).toContain('Desde tu galería o con la cámara');
+    expect(dropZone()?.textContent).toContain('JPG o PNG · máximo 2 MB');
     expect(fileInput().accept).toBe('.jpg,.jpeg,.png');
   });
 
@@ -56,10 +62,42 @@ describe('ImageUploadForm', () => {
     expect(emittedFiles).toEqual([PHOTO]);
   });
 
-  it('muestra el nombre del archivo elegido', async () => {
+  it('sustituye la zona de carga por la vista previa del archivo elegido', async () => {
     await choose([PHOTO]);
 
-    expect(element.textContent).toContain('foto.png');
+    expect(dropZone()).toBeNull();
+    expect(preview()?.querySelector('img')?.getAttribute('src')).toBe('blob:foto');
+    expect(preview()?.textContent).toContain('foto.png');
+    expect(preview()?.textContent).toContain('PNG · 1 KB');
+  });
+
+  it('abre el selector al pulsar "Cambiar"', async () => {
+    await choose([PHOTO]);
+    const openPicker = vi.spyOn(fileInput(), 'click').mockImplementation(() => undefined);
+
+    buttonNamed('Cambiar')!.click();
+
+    expect(openPicker).toHaveBeenCalled();
+  });
+
+  describe('al quitar la imagen', () => {
+    beforeEach(async () => {
+      await choose([PHOTO]);
+      buttonNamed('Quitar la imagen')!.click();
+      await fixture.whenStable();
+    });
+
+    it('vuelve a la zona de carga y desactiva el botón', () => {
+      expect(preview()).toBeNull();
+      expect(dropZone()).not.toBeNull();
+      expect(analyzeButton().disabled).toBe(true);
+    });
+
+    it('deja el foco en el selector y libera la vista previa', () => {
+      expect(document.activeElement).toBe(fileInput());
+      expect(fileInput().value).toBe('');
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:foto');
+    });
   });
 
   it('vuelve a desactivar el botón si se cancela la elección', async () => {
@@ -83,11 +121,11 @@ describe('ImageUploadForm', () => {
   it('resalta la zona mientras se arrastra un archivo sobre ella', async () => {
     dragEvent('dragover');
     await fixture.whenStable();
-    expect(dropZone().hasAttribute('data-dragging')).toBe(true);
+    expect(dropZone()?.hasAttribute('data-dragging')).toBe(true);
 
     dragEvent('dragleave');
     await fixture.whenStable();
-    expect(dropZone().hasAttribute('data-dragging')).toBe(false);
+    expect(dropZone()?.hasAttribute('data-dragging')).toBe(false);
   });
 
   it('no recarga la página al enviar el formulario', () => {
