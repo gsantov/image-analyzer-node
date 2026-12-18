@@ -9,6 +9,7 @@ const LEVELS: [minimum: number, level: ConfidenceLevel][] = [
   [0.5, 'media'],
 ];
 
+/** Convierte una confianza de 0 a 1 en su nivel, como "muy alta". */
 @Pipe({ name: 'confidenceLevel' })
 export class ConfidenceLevelPipe implements PipeTransform {
   transform(confidence: number): ConfidenceLevel {

@@ -5,6 +5,7 @@ import { analysisFailed, serviceTimeout, serviceUnavailable } from '../../errors
 const VISION_URL = 'https://vision.googleapis.com/v1/images:annotate';
 const DEFAULT_TIMEOUT_MS = 10_000;
 
+/** Parte de la respuesta de Vision que se usa. Hay un elemento por cada imagen enviada. */
 interface VisionResponse {
   responses: {
     labelAnnotations?: { description: string; score: number }[];
@@ -12,6 +13,10 @@ interface VisionResponse {
   }[];
 }
 
+/**
+ * Obtiene las etiquetas con Google Cloud Vision. Es la única clase que conoce su formato: convierte
+ * las etiquetas a `Tag` y cualquier fallo a un `AppError`, sin reintentos.
+ */
 export class GoogleVisionAnalyzer implements ImageAnalyzer {
   constructor(
     private readonly apiKey: string,
@@ -70,6 +75,7 @@ function invalidResponse(cause?: unknown): AppError {
   return analysisFailed(new Error('Vision devolvió una respuesta no válida', { cause }));
 }
 
+/** 429 indica que se agotó la cuota. */
 function toHttpError(status: number, body: string): AppError {
   const cause = new Error(`Vision respondió ${status}: ${body}`);
   return status === 429 || status >= 500 ? serviceUnavailable(cause) : analysisFailed(cause);

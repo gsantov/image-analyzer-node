@@ -132,6 +132,19 @@ Se ejecutan dentro de `backend/` o de `frontend/`, después de `npm ci`:
 | `npm run lint` | Revisa el código |
 | `npm run build` | Compila el proyecto en `dist/` |
 
+## Entender el código
+
+Cada pieza describe su responsabilidad en un comentario. Para seguir una petición de principio a fin, lee los archivos en este orden:
+
+1. `frontend/src/app/pages/analyzer/analyzer-page.ts`: coordina la pantalla y guarda su estado.
+2. `frontend/src/app/services/analyze-api.ts`: envía la imagen a la API.
+3. `backend/src/server.ts` y `backend/src/app.ts`: crean las dependencias y la aplicación Express.
+4. `backend/src/routes/analyze.routes.ts`: conecta la recepción de la imagen con el controlador.
+5. `backend/src/services/analyze.service.ts`: valida la imagen, la analiza y traduce las etiquetas.
+6. `backend/src/providers/`: las interfaces de los proveedores y su implementación con Google.
+
+Los diagramas, la responsabilidad de cada pieza y los pasos para cambiar de proveedor de IA están en el [diseño de arquitectura](docs/02_DISENO_DE_ARQUITECTURA.md#4-componentes-del-sistema).
+
 ## Documentación
 
 - [Análisis y planificación](docs/01_ANALISIS_Y_PLANIFICACION.md): requisitos y criterios de aceptación.

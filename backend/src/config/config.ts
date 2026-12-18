@@ -5,6 +5,7 @@ const LABELS_LANGUAGES = ['en', 'es'] as const;
 /** Idioma en que se devuelven las etiquetas. Vision las da en inglés. */
 export type LabelsLanguage = (typeof LABELS_LANGUAGES)[number];
 
+/** Configuración ya validada. El resto del código no lee `process.env`. */
 export interface Config {
   googleVisionApiKey: string;
   /** Si no se indica otra, es la de Vision, que debe tener acceso a Cloud Translation. */
@@ -13,6 +14,7 @@ export interface Config {
   port: number;
 }
 
+/** Lanza un error que nombra la variable si falta la API key o si algún valor no es válido. */
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
   const googleVisionApiKey = readApiKey(env.GOOGLE_VISION_API_KEY);
   return {

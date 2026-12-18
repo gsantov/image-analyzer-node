@@ -14,6 +14,7 @@ const LEVEL_CLASSES: Record<ConfidenceLevel, string> = {
   baja: 'bg-red-100 text-red-800',
 };
 
+/** Muestra la imagen analizada, la etiqueta principal con su nivel de confianza y las demás. */
 @Component({
   selector: 'app-results-section',
   imports: [ConfidencePipe, ConfidenceLevelPipe, FileDetailsPipe],

@@ -61,7 +61,7 @@ sequenceDiagram
     U->>FE: Selecciona un archivo y pulsa "Analizar imagen"
     FE->>FE: Valida existencia, tamaño y formato
     alt Archivo no válido
-        FE-->>U: Toast
+        FE-->>U: Error en el formulario
     else Archivo válido
         FE->>FE: Muestra el spinner y bloquea la interfaz
         FE->>BE: POST /api/analyze
@@ -72,6 +72,7 @@ sequenceDiagram
             BE->>GV: Imagen en base64
             alt Vision responde
                 GV-->>BE: Etiquetas
+                BE->>BE: Si está configurado, las traduce con Cloud Translation
                 BE-->>FE: 200 con tags
             else Vision falla o no responde
                 BE-->>FE: 502, 503 o 504
@@ -80,7 +81,9 @@ sequenceDiagram
         alt Respuesta correcta
             FE-->>U: Imagen, 5 etiquetas como máximo y botón "Analizar otra imagen"
             FE->>FE: Oculta el formulario
-        else Error
+        else El backend rechaza el archivo
+            FE-->>U: Error en el formulario
+        else Otro error
             FE-->>U: Toast con el mensaje
         end
         FE->>FE: Quita el spinner y desbloquea la interfaz
@@ -103,20 +106,26 @@ flowchart TD
     P --> L[LoadingOverlay]
     P --> R[ResultsSection]
     P --> S[AnalyzeApi]
-    P --> V[validateImage]
     P --> T[ToastService]
+    F --> V[validateImage]
+    F --> FD[FileDetailsPipe]
+    R --> FD
+    R --> CP[ConfidencePipe]
+    R --> CL[ConfidenceLevelPipe]
     C[ToastContainer] --> T
 ```
 
 | Componente | Responsabilidad |
 |---|---|
-| `AnalyzerPage` | Coordina el flujo y mantiene el estado: carga y resultado. Muestra el formulario o, si hay resultado, el botón "Analizar otra imagen". Es el único que conoce a los demás |
-| `ImageUploadForm` | Muestra el selector y el botón. Emite el archivo elegido al pulsar "Analizar imagen" |
-| `ResultsSection` | Muestra la imagen y las 5 primeras etiquetas que recibe, con el porcentaje |
+| `AnalyzerPage` | Coordina el flujo y mantiene el estado: carga, resultado y rechazo del backend. Muestra el formulario o, si hay resultado, el botón "Analizar otra imagen". Es el único que conoce a los demás |
+| `ImageUploadForm` | Permite elegir o arrastrar la imagen, la valida y muestra su vista previa o su error. Emite el archivo válido al pulsar "Analizar imagen" |
+| `ResultsSection` | Muestra la imagen con los datos del archivo, el resultado principal con su nivel de confianza y las demás etiquetas, hasta 5 en total |
 | `ConfidencePipe` | Convierte `confidence` en un porcentaje con 3 decimales como máximo, redondeado hacia abajo |
+| `ConfidenceLevelPipe` | Convierte `confidence` en su nivel: muy alta, alta, media o baja (D-13) |
+| `FileDetailsPipe` | Muestra el formato y el tamaño del archivo, como "JPG · 184 KB" |
 | `LoadingOverlay` | Muestra el spinner sobre toda la pantalla |
 | `validateImage` | Función pura que devuelve el problema del archivo, si lo hay |
-| `AnalyzeApi` | Envía la imagen y convierte los errores HTTP en un mensaje para el usuario |
+| `AnalyzeApi` | Envía la imagen y convierte los errores HTTP en un `AnalyzeError`, con el código de la API y un mensaje para el usuario |
 | `ToastService` y `ToastContainer` | Guardan y muestran los mensajes |
 
 Detalles relevantes:
@@ -192,7 +201,7 @@ Contrato comprobado en la documentación oficial el 2026-12-17:
 | Costo | 1000 unidades gratuitas al mes. Cada característica aplicada a una imagen es una unidad | [Precios](https://cloud.google.com/vision/pricing) |
 | Facturación | La guía de configuración pide verificar que esté activada en el proyecto | [Configuración](https://docs.cloud.google.com/vision/docs/setup) |
 
-Google recomienda imágenes de al menos 640 × 480 px para detectar etiquetas. No se valida, porque ninguna fuente lo pide, pero se menciona en el README.
+Google recomienda imágenes de al menos 640 × 480 px para detectar etiquetas. No se valida, porque ninguna fuente lo pide.
 
 **Autenticación (P-01, resuelto).** La API key se envía en la cabecera `x-goog-api-key`, la forma que Google [recomienda](https://docs.cloud.google.com/docs/authentication/api-keys-use). Las páginas de Vision consultadas solo muestran OAuth, así que se comprobó con una petición real el 2026-12-17: Vision aceptó la clave y devolvió las etiquetas con los campos previstos.
 
@@ -273,7 +282,9 @@ image-analyzer-node/
 │   │   ├── models/
 │   │   │   └── analysis.model.ts
 │   │   ├── pipes/
-│   │   │   └── confidence.pipe.ts
+│   │   │   ├── confidence-level.pipe.ts
+│   │   │   ├── confidence.pipe.ts
+│   │   │   └── file-details.pipe.ts
 │   │   ├── validators/
 │   │   │   └── validate-image.ts
 │   │   ├── app.html

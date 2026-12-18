@@ -8,6 +8,7 @@ export interface Toast {
   message: string;
 }
 
+/** Guarda los avisos visibles. Cada uno se cierra solo a los 5 segundos. */
 @Injectable({ providedIn: 'root' })
 export class ToastService {
   private readonly visibleToasts = signal<Toast[]>([]);
