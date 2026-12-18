@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 > Última actualización: 2026-12-17
-> Hito actual: **H2, Interfaz de usuario**. Siguiente subtarea: **H3.1**
+> Hito actual: **H2, Interfaz de usuario**. Siguiente subtarea: **H2.13**
 
 Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICACION.md), [diseño](docs/02_DISENO_DE_ARQUITECTURA.md) y [changelog](CHANGELOG.md).
 
@@ -11,8 +11,8 @@ Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICA
 |---|---|---|---|
 | H0. Preparación | Documentación aprobada y ambos proyectos creados | Ninguno | 🟢 |
 | H1. API de análisis | `POST /api/analyze` completo y comprobado con Vision real | H0 | 🟢 |
-| H2. Interfaz de usuario | Flujo completo en el navegador | H0, H1 | 🟡 |
-| H3. Verificación y entrega | Diseño responsivo revisado, README y repositorio listo | H1, H2 | ⚪ |
+| H2. Interfaz de usuario | Flujo completo en el navegador, con el rediseño y la traducción opcional | H0, H1 | 🟡 |
+| H3. Verificación y entrega | Docker, diseño responsivo revisado, README y repositorio listo | H1, H2 | ⚪ |
 
 **Estados:** ⚪ Pendiente · 🟡 En curso · 🟢 Completado · 🔴 Bloqueado
 
@@ -85,14 +85,27 @@ Los dos análisis correctos tardaron menos de un segundo.
 | H2.10 | Título más corto: "Analizador de Imágenes" | `feature/h2-title` | CA-10 | 🟢 |
 | H2.11 | Resultados con 5 etiquetas como máximo y porcentajes con 3 decimales, redondeados hacia abajo | `feature/h2-results-format` | CA-13 | 🟢 |
 | H2.12 | Botón "Nuevo análisis", que oculta el formulario tras un análisis correcto y lo vuelve a mostrar | `feature/h2-new-analysis` | CA-14 | 🟢 |
+| H2.13 | Plantillas de los componentes en archivos `.html` | `refactor/h2-external-templates` | CA-20 | ⚪ |
+| H2.14 | Configuración del idioma de las etiquetas y de la clave de Translation | `feature/h2-labels-language-config` | CA-09, CA-24 | ⚪ |
+| H2.15 | `LabelTranslator` y su adaptador de Google Cloud Translation | `feature/h2-translation-adapter` | CA-24 | ⚪ |
+| H2.16 | `AnalyzeService` traduce las etiquetas si se configuró, y devuelve las originales si falla | `feature/h2-translate-labels` | CA-24 | ⚪ |
+| H2.17 | Comprobación con Translation real, con el resultado anotado aquí | `docs/h2-translation-check` | CA-24 | ⚪ |
+| H2.18 | Base visual del rediseño: fuente, fondo, encabezado con icono, título y subtítulo | `feature/h2-redesign-base` | CA-10 | ⚪ |
+| H2.19 | Zona de carga con arrastrar y soltar, y "Analizar imagen" desactivado sin archivo | `feature/h2-drop-zone` | CA-10, CA-11 | ⚪ |
+| H2.20 | Vista previa del archivo elegido, con nombre, tipo, tamaño, "Cambiar" y eliminar | `feature/h2-file-preview` | CA-11 | ⚪ |
+| H2.21 | Errores del archivo en línea, también los del backend, con "Elegir otra imagen" | `feature/h2-inline-errors` | CA-11, CA-15 | ⚪ |
+| H2.22 | Resultado principal con nivel de confianza y otras etiquetas, con los datos del archivo | `feature/h2-results-redesign` | CA-13 | ⚪ |
+| H2.23 | Pantalla de resultados con "Analizar otra imagen", y botones fijos abajo en móvil | `feature/h2-results-layout` | CA-14, CA-17 | ⚪ |
 
 ## H3. Verificación y entrega
 
 | ID | Subtarea | Rama | Criterios | Estado |
 |---|---|---|---|---|
-| H3.1 | Interfaz revisada y ajustada a 360, 768 y 1280 px | `feature/h3-responsive` | CA-17 | ⚪ |
-| H3.2 | README con instalación, ejecución, variables de entorno e idioma de las etiquetas | `docs/h3-readme` | CA-18 | ⚪ |
-| H3.3 | Revisión manual final desde un clon limpio, con Vision real y acceso al repositorio | `docs/h3-final-check` | CA-01 a CA-19, CA-22 | ⚪ |
+| H3.1 | Imagen Docker del backend | `feature/h3-docker-backend` | CA-23 | ⚪ |
+| H3.2 | Imagen Docker del frontend con Nginx y `docker-compose.yml` | `feature/h3-docker-compose` | CA-23 | ⚪ |
+| H3.3 | Interfaz revisada y ajustada a 360, 768 y 1280 px | `feature/h3-responsive` | CA-17 | ⚪ |
+| H3.4 | README con instalación, ejecución, Docker, variables de entorno y traducción de las etiquetas | `docs/h3-readme` | CA-18 | ⚪ |
+| H3.5 | Revisión manual final desde un clon limpio, con Vision real, Docker y acceso al repositorio | `docs/h3-final-check` | CA-01 a CA-19, CA-22, CA-23 | ⚪ |
 
 ## Bloqueos y riesgos abiertos
 
@@ -100,7 +113,7 @@ No hay bloqueos abiertos.
 
 ## Fuera del alcance
 
-Docker, traducción de etiquetas, autenticación, persistencia, despliegue y CI/CD. Los motivos están en el [análisis §2.3](docs/01_ANALISIS_Y_PLANIFICACION.md#23-fuera-del-alcance).
+Autenticación, persistencia, despliegue en la nube y CI/CD. Los motivos están en el [análisis §2.3](docs/01_ANALISIS_Y_PLANIFICACION.md#23-fuera-del-alcance).
 
 ## Cómo mantener este archivo
 
