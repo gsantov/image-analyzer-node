@@ -50,6 +50,13 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Los resultados destacan la etiqueta de mayor confianza como "Resultado principal", con su nivel de confianza (muy alta, alta, media o baja), y muestran las demás en "Otras etiquetas detectadas". Bajo la imagen se indican su nombre, formato y tamaño.
 - La pantalla de resultados es más ancha y muestra un encabezado compacto con el botón "Analizar otra imagen", que sustituye a "Nuevo análisis". En móvil, el encabezado dice "Resultados" con un botón para volver, y los botones "Analizar imagen" y "Analizar otra imagen" quedan fijos en la parte inferior, al alcance del pulgar.
 
+- En pantallas mayores que un móvil, los avisos aparecen en la parte inferior, para no tapar "Analizar otra imagen". Su botón de cerrar es más grande, para poder pulsarlo con el dedo.
+- Tras un análisis correcto, el foco pasa a los resultados, para que un lector de pantalla los anuncie y se pueda seguir con el teclado desde ahí.
+
+#### Fixed
+
+- Los nombres de archivo y las etiquetas largas se parten en varias líneas en los resultados, en lugar de salirse de su espacio y provocar desplazamiento horizontal en móvil.
+
 #### Refactored
 
 - Archivos de ambos proyectos organizados en carpetas por tipo de pieza, como `services/` o `components/`, para encontrarlos con más facilidad. **[Arquitectura]**

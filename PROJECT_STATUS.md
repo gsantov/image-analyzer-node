@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 > Última actualización: 2026-12-18
-> Hito actual: **H3, Verificación y entrega**. Siguiente subtarea: **H3.3**
+> Hito actual: **H3, Verificación y entrega**. Siguiente subtarea: **H3.4**
 
 Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICACION.md), [diseño](docs/02_DISENO_DE_ARQUITECTURA.md) y [changelog](CHANGELOG.md).
 
@@ -112,7 +112,7 @@ El análisis traducido tardó 0,8 segundos, lo mismo que sin traducir. Translati
 |---|---|---|---|---|
 | H3.1 | Imagen Docker del backend | `feature/h3-docker-backend` | CA-23 | 🟢 |
 | H3.2 | Imagen Docker del frontend con Nginx y `docker-compose.yml` | `feature/h3-docker-compose` | CA-23 | 🟢 |
-| H3.3 | Interfaz revisada y ajustada a 360, 768 y 1280 px | `feature/h3-responsive` | CA-17 | ⚪ |
+| H3.3 | Interfaz revisada y ajustada a 360, 768 y 1280 px | `feature/h3-responsive` | CA-17 | 🟢 |
 | H3.4 | README con instalación, ejecución, Docker, variables de entorno y traducción de las etiquetas | `docs/h3-readme` | CA-18 | ⚪ |
 | H3.5 | Revisión manual final desde un clon limpio, con Vision real, Docker y acceso al repositorio | `docs/h3-final-check` | CA-01 a CA-19, CA-22, CA-23 | ⚪ |
 
