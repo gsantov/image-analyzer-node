@@ -50,6 +50,8 @@ export class AnalyzerPage {
     // validateImage ya avisa de la falta de archivo: esta línea solo informa a TypeScript.
     if (!file) return;
 
+    // Se quitan aquí, y no al validar, para conservarlos si el archivo nuevo no es válido.
+    this.result.set(null);
     this.loading.set(true);
     try {
       const tags = await this.analyzeApi.analyze(file);
