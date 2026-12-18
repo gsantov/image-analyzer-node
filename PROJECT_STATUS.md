@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 > Última actualización: 2026-12-18
-> Hito actual: **H3, Verificación y entrega**. Siguiente subtarea: **H3.5**
+> Todos los hitos completados. No quedan subtareas pendientes.
 
 Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICACION.md), [diseño](docs/02_DISENO_DE_ARQUITECTURA.md) y [changelog](CHANGELOG.md).
 
@@ -9,7 +9,7 @@ Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICA
 
 | Hito | Resultado | Depende de | Estado |
 |---|---|---|---|
-| H0. Preparación | Documentación aprobada y ambos proyectos creados | Ninguno | 🟢 |
+| H0. Preparación | Documentación aprobada3 y ambos proyectos creados | Ninguno | 🟢 |
 | H1. API de análisis | `POST /api/analyze` completo y comprobado con Vision real | H0 | 🟢 |
 | H2. Interfaz de usuario | Flujo completo en el navegador, con el rediseño y la traducción opcional | H0, H1 | 🟢 |
 | H3. Verificación y entrega | Docker, diseño responsivo revisado, README y repositorio listo | H1, H2 | 🟡 |
@@ -114,7 +114,25 @@ El análisis traducido tardó 0,8 segundos, lo mismo que sin traducir. Translati
 | H3.2 | Imagen Docker del frontend con Nginx y `docker-compose.yml` | `feature/h3-docker-compose` | CA-23 | 🟢 |
 | H3.3 | Interfaz revisada y ajustada a 360, 768 y 1280 px | `feature/h3-responsive` | CA-17 | 🟢 |
 | H3.4 | README con instalación, ejecución, Docker, variables de entorno y traducción de las etiquetas | `docs/h3-readme` | CA-18 | 🟢 |
-| H3.5 | Revisión manual final desde un clon limpio, con Vision real, Docker y acceso al repositorio | `docs/h3-final-check` | CA-01 a CA-19, CA-22, CA-23 | ⚪ |
+| H3.5 | Revisión manual final desde un clon limpio, con Vision real, Docker y acceso al repositorio | `docs/h3-final-check` | CA-01 a CA-19, CA-22, CA-23 | 🟢 |
+
+**Resultado de H3.5** (2026-12-18), con un clon limpio de `develop` y los pasos del README:
+
+| Comprobación | Resultado |
+|---|---|
+| Instalación, pruebas, linter y compilación | Correctos: 92 pruebas en el backend y 97 en el frontend |
+| Con Docker, en `http://localhost:8080` | Análisis con Vision real desde el navegador en 0,8 segundos: `Dog` (99.557%) y 4 etiquetas más |
+| Sin Docker, en `http://localhost:4200` y con `LABELS_LANGUAGE=es` | El mismo análisis en 0,9 segundos, con las etiquetas en español: `Perro` (99.557%) y 4 más |
+| Indicador de carga y nuevo análisis | La página se bloquea mientras espera. "Analizar otra imagen" vacía el formulario y le devuelve el foco |
+| Archivo de 3 MB | El formulario muestra el error y no envía la petición. La API responde 413 |
+| PDF y WebP con nombre `.jpg` | La API responde 415 |
+| Archivo vacío, otro campo, dos imágenes o JSON | La API responde 400 |
+| Ruta inexistente | La API responde 404 |
+| Backend parado | Aviso "No se pudo conectar con el servidor." y el formulario conserva el archivo |
+| API key | No aparece en el historial de Git, en las imágenes Docker, en los logs ni en el código compilado |
+| Acceso al repositorio | Público: se abre sin iniciar sesión |
+
+Los fallos de Vision (CA-06 y CA-07), la respuesta sin etiquetas (CA-05 y CA-16), la imagen de exactamente 2 MB (CA-03) y el error inesperado (CA-22) no se provocaron en esta revisión: los cubren las pruebas automatizadas. El diseño responsivo (CA-17) se revisó en H3.3.
 
 ## Bloqueos y riesgos abiertos
 
