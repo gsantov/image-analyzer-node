@@ -1,10 +1,13 @@
-import { PercentPipe } from '@angular/common';
-import { Component, effect, input, signal } from '@angular/core';
+import { Component, computed, effect, input, signal } from '@angular/core';
 import { Tag } from '../../models/analysis.model';
+import { ConfidencePipe } from '../../pipes/confidence.pipe';
+
+/** Vision devuelve las etiquetas de mayor a menor confianza: se muestran las primeras. */
+const MAX_TAGS = 5;
 
 @Component({
   selector: 'app-results-section',
-  imports: [PercentPipe],
+  imports: [ConfidencePipe],
   template: `
     <section
       aria-labelledby="results-title"
@@ -17,13 +20,13 @@ import { Tag } from '../../models/analysis.model';
           alt="Imagen analizada"
           class="max-h-80 w-full rounded-lg bg-slate-100 object-contain"
         />
-        @if (tags().length) {
+        @if (visibleTags().length) {
           <ul class="flex flex-col gap-3">
-            @for (tag of tags(); track $index) {
+            @for (tag of visibleTags(); track $index) {
               <li class="flex flex-col gap-1">
                 <div class="flex justify-between gap-4">
                   <span class="font-medium">{{ tag.label }}</span>
-                  <span class="text-slate-600">{{ tag.confidence | percent: allDecimals }}</span>
+                  <span class="text-slate-600">{{ tag.confidence | confidence }}</span>
                 </div>
                 <div class="h-2 rounded-full bg-slate-200" aria-hidden="true">
                   <div
@@ -43,8 +46,7 @@ export class ResultsSection {
   readonly image = input.required<File>();
   readonly tags = input.required<Tag[]>();
 
-  /** Hasta 8 decimales: muestra el valor de Vision completo, sin redondear. */
-  protected readonly allDecimals = '1.0-8';
+  protected readonly visibleTags = computed(() => this.tags().slice(0, MAX_TAGS));
 
   protected readonly imageUrl = signal('');
 
