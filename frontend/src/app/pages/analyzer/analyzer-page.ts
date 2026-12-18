@@ -21,9 +21,7 @@ interface AnalysisResult {
       class="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-8"
       [attr.inert]="loading() ? '' : null"
     >
-      <h1 class="text-center text-2xl font-bold">
-        Analizador Inteligente de Contenido de Imágenes
-      </h1>
+      <h1 class="text-center text-2xl font-bold">Analizador de Imágenes</h1>
       <app-image-upload-form (analyze)="analyze($event)" />
       @if (result(); as result) {
         <app-results-section [image]="result.image" [tags]="result.tags" />

@@ -47,9 +47,7 @@ describe('AnalyzerPage', () => {
   const results = () => element.querySelector('app-results-section');
 
   it('muestra el título de la aplicación', () => {
-    expect(element.querySelector('h1')?.textContent?.trim()).toBe(
-      'Analizador Inteligente de Contenido de Imágenes',
-    );
+    expect(element.querySelector('h1')?.textContent?.trim()).toBe('Analizador de Imágenes');
   });
 
   it('avisa del problema y no envía la imagen si el archivo no es válido', async () => {
