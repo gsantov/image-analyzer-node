@@ -115,8 +115,9 @@ describe('AnalyzerPage', () => {
   const form = () => element.querySelector('app-image-upload-form');
   const newAnalysisButton = () =>
     [...element.querySelectorAll('button')].find(
-      (button) => button.textContent?.trim() === 'Nuevo análisis',
+      (button) => button.textContent?.trim() === 'Analizar otra imagen',
     );
+  const backButton = () => element.querySelector<HTMLButtonElement>('button[aria-label=Volver]');
 
   it('oculta el formulario y ofrece un nuevo análisis cuando el análisis termina bien', async () => {
     await analyze(PHOTO);
@@ -146,12 +147,25 @@ describe('AnalyzerPage', () => {
     expect(newAnalysisButton()).toBeUndefined();
   });
 
-  describe('al pulsar "Nuevo análisis"', () => {
+  it('muestra en los resultados el título sin la explicación, y un botón para volver', async () => {
+    await analyze(PHOTO);
+    finishAnalysis.resolve([{ label: 'Dog', confidence: 0.98 }]);
+    await settle();
+
+    expect(element.querySelector('h1')?.textContent?.trim()).toBe('Analizador de imágenes');
+    expect(element.textContent).not.toContain('Sube una foto y te decimos qué hay en ella.');
+    expect(backButton()).not.toBeNull();
+  });
+
+  describe.each([
+    ['"Analizar otra imagen"', () => newAnalysisButton()],
+    ['el botón de volver', () => backButton()],
+  ])('al pulsar %s', (_name, button) => {
     beforeEach(async () => {
       await analyze(PHOTO);
       finishAnalysis.resolve([{ label: 'Dog', confidence: 0.98 }]);
       await settle();
-      newAnalysisButton()!.click();
+      button()!.click();
       await fixture.whenStable();
     });
 

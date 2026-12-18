@@ -211,24 +211,29 @@
       </span>
     </label>
   }
-  <button
-    type="submit"
-    class="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-3.5 text-lg font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40"
-    [disabled]="!file() || error()"
+  <!-- En móvil, fijo en la parte inferior. -->
+  <div
+    class="max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-10 max-sm:border-t max-sm:border-gray-200 max-sm:bg-white max-sm:px-5 max-sm:py-4"
   >
-    <svg
-      class="size-5"
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+    <button
+      type="submit"
+      class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-3.5 text-lg font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40"
+      [disabled]="!file() || error()"
     >
-      <circle cx="11" cy="11" r="8" />
-      <path d="m21 21-4.3-4.3" />
-    </svg>
-    Analizar imagen
-  </button>
+      <svg
+        class="size-5"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      Analizar imagen
+    </button>
+  </div>
 </form>
