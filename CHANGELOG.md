@@ -32,6 +32,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Sección de resultados con la imagen analizada y cada etiqueta con su porcentaje de confianza, sin redondear. Aún no se muestra en la página.
 - Análisis completo desde el navegador: la página envía la imagen válida, se bloquea mientras espera, y muestra los resultados o un aviso con el error o la falta de etiquetas.
 - Los resultados anteriores se quitan al iniciar un nuevo análisis, para no confundirlos con los de la imagen nueva. Se conservan si el archivo nuevo no es válido.
+- Variables de entorno `LABELS_LANGUAGE`, para elegir si las etiquetas se devuelven en inglés (`en`, por defecto) o en español (`es`), y `GOOGLE_TRANSLATE_API_KEY`, para usar una clave distinta de la de Vision con Cloud Translation. Un idioma no admitido impide arrancar el servidor. Aún no se traducen las etiquetas.
 
 #### Changed
 

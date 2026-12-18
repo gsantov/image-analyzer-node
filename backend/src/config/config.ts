@@ -1,14 +1,24 @@
 const DEFAULT_PORT = 3000;
 const MAX_PORT = 65535;
 
+const LABELS_LANGUAGES = ['en', 'es'] as const;
+/** Idioma en que se devuelven las etiquetas. Vision las da en inglés. */
+export type LabelsLanguage = (typeof LABELS_LANGUAGES)[number];
+
 export interface Config {
   googleVisionApiKey: string;
+  /** Si no se indica otra, es la de Vision, que debe tener acceso a Cloud Translation. */
+  googleTranslateApiKey: string;
+  labelsLanguage: LabelsLanguage;
   port: number;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
+  const googleVisionApiKey = readApiKey(env.GOOGLE_VISION_API_KEY);
   return {
-    googleVisionApiKey: readApiKey(env.GOOGLE_VISION_API_KEY),
+    googleVisionApiKey,
+    googleTranslateApiKey: env.GOOGLE_TRANSLATE_API_KEY?.trim() || googleVisionApiKey,
+    labelsLanguage: readLabelsLanguage(env.LABELS_LANGUAGE),
     port: readPort(env.PORT),
   };
 }
@@ -19,6 +29,17 @@ function readApiKey(value: string | undefined): string {
     throw new Error('Falta la variable de entorno GOOGLE_VISION_API_KEY.');
   }
   return apiKey;
+}
+
+function readLabelsLanguage(value: string | undefined): LabelsLanguage {
+  if (!value) return 'en';
+
+  if (!LABELS_LANGUAGES.includes(value as LabelsLanguage)) {
+    throw new Error(
+      `La variable de entorno LABELS_LANGUAGE debe ser uno de: ${LABELS_LANGUAGES.join(', ')}.`,
+    );
+  }
+  return value as LabelsLanguage;
 }
 
 function readPort(value: string | undefined): number {

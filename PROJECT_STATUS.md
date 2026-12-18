@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 > Última actualización: 2026-12-17
-> Hito actual: **H2, Interfaz de usuario**. Siguiente subtarea: **H2.14**
+> Hito actual: **H2, Interfaz de usuario**. Siguiente subtarea: **H2.15**
 
 Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICACION.md), [diseño](docs/02_DISENO_DE_ARQUITECTURA.md) y [changelog](CHANGELOG.md).
 
@@ -86,7 +86,7 @@ Los dos análisis correctos tardaron menos de un segundo.
 | H2.11 | Resultados con 5 etiquetas como máximo y porcentajes con 3 decimales, redondeados hacia abajo | `feature/h2-results-format` | CA-13 | 🟢 |
 | H2.12 | Botón "Nuevo análisis", que oculta el formulario tras un análisis correcto y lo vuelve a mostrar | `feature/h2-new-analysis` | CA-14 | 🟢 |
 | H2.13 | Plantillas de los componentes en archivos `.html` | `refactor/h2-external-templates` | CA-20 | 🟢 |
-| H2.14 | Configuración del idioma de las etiquetas y de la clave de Translation | `feature/h2-labels-language-config` | CA-09, CA-24 | ⚪ |
+| H2.14 | Configuración del idioma de las etiquetas y de la clave de Translation | `feature/h2-labels-language-config` | CA-09, CA-24 | 🟢 |
 | H2.15 | `LabelTranslator` y su adaptador de Google Cloud Translation | `feature/h2-translation-adapter` | CA-24 | ⚪ |
 | H2.16 | `AnalyzeService` traduce las etiquetas si se configuró, y devuelve las originales si falla | `feature/h2-translate-labels` | CA-24 | ⚪ |
 | H2.17 | Comprobación con Translation real, con el resultado anotado aquí | `docs/h2-translation-check` | CA-24 | ⚪ |
