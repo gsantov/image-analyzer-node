@@ -1,4 +1,4 @@
-# Analizador de Imágenes
+# Analizador de imágenes
 
 Aplicación web que permite subir una imagen, la analiza con Google Cloud Vision y muestra una lista de etiquetas que describen su contenido, cada una con su porcentaje de confianza.
 

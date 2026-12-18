@@ -1,1 +1,13 @@
 @import 'tailwindcss';
+/* Fuente incluida en la aplicación: no depende de un servicio externo. */
+@import '@fontsource-variable/inter';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-gray-100 text-gray-900 antialiased;
+  }
+}

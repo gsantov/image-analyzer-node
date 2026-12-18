@@ -46,8 +46,12 @@ describe('AnalyzerPage', () => {
   const isBlocked = () => element.querySelector('main')?.hasAttribute('inert');
   const results = () => element.querySelector('app-results-section');
 
-  it('muestra el título de la aplicación', () => {
-    expect(element.querySelector('h1')?.textContent?.trim()).toBe('Analizador de Imágenes');
+  it('muestra el título de la aplicación y explica para qué sirve', () => {
+    const header = element.querySelector('header');
+    expect(header?.querySelector('h1')?.textContent?.trim()).toBe('Analizador de imágenes');
+    expect(header?.querySelector('p')?.textContent?.trim()).toBe(
+      'Sube una foto y te decimos qué hay en ella.',
+    );
   });
 
   it('avisa del problema y no envía la imagen si el archivo no es válido', async () => {
