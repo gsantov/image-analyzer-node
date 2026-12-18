@@ -1,0 +1,19 @@
+<!-- inert impide usar la página con el ratón y con el teclado mientras se analiza. -->
+<main class="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-8" [attr.inert]="loading() ? '' : null">
+  <h1 class="text-center text-2xl font-bold">Analizador de Imágenes</h1>
+  @if (result(); as result) {
+    <app-results-section [image]="result.image" [tags]="result.tags" />
+    <button
+      type="button"
+      class="cursor-pointer rounded-lg bg-blue-700 px-4 py-3 font-medium text-white hover:bg-blue-800"
+      (click)="startNewAnalysis()"
+    >
+      Nuevo análisis
+    </button>
+  } @else {
+    <app-image-upload-form (analyze)="analyze($event)" />
+  }
+</main>
+@if (loading()) {
+  <app-loading-overlay />
+}

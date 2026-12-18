@@ -5,9 +5,6 @@ import { ToastContainer } from './components/toast-container/toast-container';
 @Component({
   selector: 'app-root',
   imports: [AnalyzerPage, ToastContainer],
-  template: `
-    <app-analyzer-page />
-    <app-toast-container />
-  `,
+  templateUrl: './app.html',
 })
 export class App {}
