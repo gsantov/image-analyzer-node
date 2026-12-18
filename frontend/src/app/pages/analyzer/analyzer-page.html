@@ -34,7 +34,7 @@
       Nuevo análisis
     </button>
   } @else {
-    <app-image-upload-form (analyze)="analyze($event)" />
+    <app-image-upload-form [rejection]="rejection()" (analyze)="analyze($event)" />
   }
 </main>
 @if (loading()) {

@@ -49,11 +49,25 @@ describe('AnalyzeApi', () => {
     await expect(result).rejects.toThrow('El análisis tardó demasiado.');
   });
 
+  it('indica el código del error que envía la API', async () => {
+    const result = api.analyze(IMAGE);
+    sentRequest().flush(
+      { error: { code: 'UNSUPPORTED_IMAGE_FORMAT', message: 'Formato no admitido.' } },
+      { status: 415, statusText: 'Unsupported Media Type' },
+    );
+
+    await expect(result).rejects.toMatchObject({
+      code: 'UNSUPPORTED_IMAGE_FORMAT',
+      message: 'Formato no admitido.',
+    });
+  });
+
   it('informa de un problema de conexión si la petición no llega', async () => {
     const result = api.analyze(IMAGE);
     sentRequest().error(new ProgressEvent('error'));
 
     await expect(result).rejects.toThrow('No se pudo conectar con el servidor.');
+    await expect(result).rejects.toMatchObject({ code: null });
   });
 
   it('informa de un problema de conexión si el proxy no encuentra el backend', async () => {

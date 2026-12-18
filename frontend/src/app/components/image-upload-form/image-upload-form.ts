@@ -1,5 +1,21 @@
-import { Component, effect, ElementRef, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FileDetailsPipe } from '../../pipes/file-details.pipe';
+import { validateImage } from '../../validators/validate-image';
+
+/** Archivo que el servidor no aceptó, con el motivo. */
+export interface FileRejection {
+  file: File;
+  message: string;
+}
 
 @Component({
   selector: 'app-image-upload-form',
@@ -7,8 +23,9 @@ import { FileDetailsPipe } from '../../pipes/file-details.pipe';
   templateUrl: './image-upload-form.html',
 })
 export class ImageUploadForm {
-  /** Archivo elegido al pulsar "Analizar imagen". */
-  readonly analyze = output<File | null>();
+  /** Archivo elegido y válido, al pulsar "Analizar imagen". */
+  readonly analyze = output<File>();
+  readonly rejection = input<FileRejection | null>(null);
 
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
 
@@ -17,11 +34,19 @@ export class ImageUploadForm {
   protected readonly dragging = signal(false);
   protected readonly previewUrl = signal('');
 
+  /** Solo se muestra el rechazo mientras sigue elegido el mismo archivo. */
+  protected readonly error = computed(() => {
+    const file = this.file();
+    if (!file) return null;
+    const rejection = this.rejection();
+    return validateImage(file) ?? (rejection?.file === file ? rejection.message : null);
+  });
+
   constructor() {
     // Cada URL retiene el archivo en memoria hasta que se libera.
     effect((onCleanup) => {
       const file = this.file();
-      if (!file) return;
+      if (!file || this.error()) return;
       const url = URL.createObjectURL(file);
       this.previewUrl.set(url);
       onCleanup(() => URL.revokeObjectURL(url));
@@ -58,6 +83,7 @@ export class ImageUploadForm {
 
   protected submit(event: Event): void {
     event.preventDefault();
-    this.analyze.emit(this.file());
+    const file = this.file();
+    if (file && !this.error()) this.analyze.emit(file);
   }
 }

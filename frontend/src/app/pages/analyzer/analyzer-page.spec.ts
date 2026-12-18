@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Tag } from '../../models/analysis.model';
-import { AnalyzeApi } from '../../services/analyze-api';
+import { AnalyzeApi, AnalyzeError } from '../../services/analyze-api';
 import { ToastService } from '../../services/toast.service';
 import { AnalyzerPage } from './analyzer-page';
 import { ImageUploadForm } from '../../components/image-upload-form/image-upload-form';
@@ -30,8 +30,10 @@ describe('AnalyzerPage', () => {
     await fixture.whenStable();
   });
 
-  const analyze = async (file: File | null) => {
-    fixture.debugElement.query(By.directive(ImageUploadForm)).componentInstance.analyze.emit(file);
+  const uploadForm = () =>
+    fixture.debugElement.query(By.directive(ImageUploadForm)).componentInstance as ImageUploadForm;
+  const analyze = async (file: File) => {
+    uploadForm().analyze.emit(file);
     await fixture.whenStable();
   };
   const settle = async () => {
@@ -52,14 +54,6 @@ describe('AnalyzerPage', () => {
     expect(header?.querySelector('p')?.textContent?.trim()).toBe(
       'Sube una foto y te decimos qué hay en ella.',
     );
-  });
-
-  it('avisa del problema y no envía la imagen si el archivo no es válido', async () => {
-    await analyze(null);
-
-    expect(toastMessages()).toEqual([['error', 'Selecciona una imagen para analizar.']]);
-    expect(analyzeApi.analyze).not.toHaveBeenCalled();
-    expect(isLoading()).toBe(false);
   });
 
   it('envía la imagen válida y bloquea la página mientras se analiza', async () => {
@@ -92,14 +86,31 @@ describe('AnalyzerPage', () => {
 
   it('muestra el error y desbloquea la página si el análisis falla', async () => {
     await analyze(PHOTO);
-    finishAnalysis.reject(new Error('No se pudo conectar con el servidor.'));
+    finishAnalysis.reject(new AnalyzeError('No se pudo conectar con el servidor.', null));
     await settle();
 
+    expect(uploadForm().rejection()).toBeNull();
     expect(isLoading()).toBe(false);
     expect(isBlocked()).toBe(false);
     expect(results()).toBeNull();
     expect(toastMessages()).toEqual([['error', 'No se pudo conectar con el servidor.']]);
   });
+
+  it.each(['IMAGE_REQUIRED', 'IMAGE_TOO_LARGE', 'UNSUPPORTED_IMAGE_FORMAT'])(
+    'pasa al formulario, en lugar de a un aviso, el rechazo del archivo por %s',
+    async (code) => {
+      await analyze(PHOTO);
+      finishAnalysis.reject(new AnalyzeError('El archivo no es una imagen.', code));
+      await settle();
+
+      expect(uploadForm().rejection()).toEqual({
+        file: PHOTO,
+        message: 'El archivo no es una imagen.',
+      });
+      expect(toastMessages()).toEqual([]);
+      expect(isBlocked()).toBe(false);
+    },
+  );
 
   const form = () => element.querySelector('app-image-upload-form');
   const newAnalysisButton = () =>

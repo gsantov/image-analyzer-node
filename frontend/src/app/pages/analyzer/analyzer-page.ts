@@ -1,11 +1,16 @@
 import { afterNextRender, Component, inject, Injector, signal, viewChild } from '@angular/core';
 import { Tag } from '../../models/analysis.model';
-import { AnalyzeApi } from '../../services/analyze-api';
+import { AnalyzeApi, AnalyzeError } from '../../services/analyze-api';
 import { ToastService } from '../../services/toast.service';
-import { ImageUploadForm } from '../../components/image-upload-form/image-upload-form';
+import {
+  FileRejection,
+  ImageUploadForm,
+} from '../../components/image-upload-form/image-upload-form';
 import { LoadingOverlay } from '../../components/loading-overlay/loading-overlay';
 import { ResultsSection } from '../../components/results-section/results-section';
-import { validateImage } from '../../validators/validate-image';
+
+/** Errores del archivo: se muestran en el formulario y no como aviso (D-12). */
+const FILE_ERROR_CODES = ['IMAGE_REQUIRED', 'IMAGE_TOO_LARGE', 'UNSUPPORTED_IMAGE_FORMAT'];
 
 interface AnalysisResult {
   image: File;
@@ -25,23 +30,22 @@ export class AnalyzerPage {
 
   protected readonly loading = signal(false);
   protected readonly result = signal<AnalysisResult | null>(null);
+  protected readonly rejection = signal<FileRejection | null>(null);
 
-  protected async analyze(file: File | null): Promise<void> {
-    const problem = validateImage(file);
-    if (problem) {
-      this.toastService.showError(problem);
-      return;
-    }
-    // validateImage ya avisa de la falta de archivo: esta línea solo informa a TypeScript.
-    if (!file) return;
-
+  /** El formulario solo entrega archivos que ya validó. */
+  protected async analyze(file: File): Promise<void> {
     this.loading.set(true);
     try {
       const tags = await this.analyzeApi.analyze(file);
       this.result.set({ image: file, tags });
       if (!tags.length) this.toastService.showInfo('No se detectaron etiquetas en la imagen.');
     } catch (error) {
-      this.toastService.showError((error as Error).message);
+      const { message } = error as Error;
+      if (error instanceof AnalyzeError && FILE_ERROR_CODES.includes(error.code ?? '')) {
+        this.rejection.set({ file, message });
+      } else {
+        this.toastService.showError(message);
+      }
     } finally {
       this.loading.set(false);
     }
