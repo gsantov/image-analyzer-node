@@ -75,6 +75,14 @@ describe('AnalyzerPage', () => {
     expect(toastMessages()).toEqual([]);
   });
 
+  it('pasa el foco al título de los resultados cuando el análisis termina', async () => {
+    await analyze(PHOTO);
+    finishAnalysis.resolve([{ label: 'Dog', confidence: 0.98 }]);
+    await settle();
+
+    expect(document.activeElement?.textContent).toBe('Resultados');
+  });
+
   it('muestra la imagen y avisa si no se detectaron etiquetas', async () => {
     await analyze(PHOTO);
     finishAnalysis.resolve([]);
