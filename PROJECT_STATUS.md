@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 > Última actualización: 2026-12-18
-> Hito actual: **H2, Interfaz de usuario**. Siguiente subtarea: **H2.22**
+> Hito actual: **H2, Interfaz de usuario**. Siguiente subtarea: **H2.23**
 
 Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICACION.md), [diseño](docs/02_DISENO_DE_ARQUITECTURA.md) y [changelog](CHANGELOG.md).
 
@@ -94,7 +94,7 @@ Los dos análisis correctos tardaron menos de un segundo.
 | H2.19 | Zona de carga con arrastrar y soltar, y "Analizar imagen" desactivado sin archivo | `feature/h2-drop-zone` | CA-10, CA-11 | 🟢 |
 | H2.20 | Vista previa del archivo elegido, con nombre, tipo, tamaño, "Cambiar" y eliminar | `feature/h2-file-preview` | CA-11 | 🟢 |
 | H2.21 | Errores del archivo en línea, también los del backend, con "Elegir otra imagen" | `feature/h2-inline-errors` | CA-11, CA-15 | 🟢 |
-| H2.22 | Resultado principal con nivel de confianza y otras etiquetas, con los datos del archivo | `feature/h2-results-redesign` | CA-13 | ⚪ |
+| H2.22 | Resultado principal con nivel de confianza y otras etiquetas, con los datos del archivo | `feature/h2-results-redesign` | CA-13 | 🟢 |
 | H2.23 | Pantalla de resultados con "Analizar otra imagen", y botones fijos abajo en móvil | `feature/h2-results-layout` | CA-14, CA-17 | ⚪ |
 
 **Comprobación con Translation real (H2.17), 2026-12-18.** Se envió la foto del perro en JPG a `POST /api/analyze`, con el servidor arrancado con `LABELS_LANGUAGE=es`:
