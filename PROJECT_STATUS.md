@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 > Última actualización: 2026-12-17
-> Hito actual: **H2, Interfaz de usuario**. Siguiente subtarea: **H3.1**
+> Hito actual: **H2, Interfaz de usuario**. Siguiente subtarea: **H2.11**
 
 Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICACION.md), [diseño](docs/02_DISENO_DE_ARQUITECTURA.md) y [changelog](CHANGELOG.md).
 
@@ -82,6 +82,9 @@ Los dos análisis correctos tardaron menos de un segundo.
 | H2.7 | Sección de resultados con imagen, etiquetas y porcentajes | `feature/h2-results` | CA-13 | 🟢 |
 | H2.8 | Flujo del primer análisis, con bloqueo de la interfaz y avisos | `feature/h2-analyze-flow` | CA-12, CA-13, CA-15, CA-16 | 🟢 |
 | H2.9 | Reinicio de resultados en los análisis siguientes | `feature/h2-reanalyze` | CA-14 | 🟢 |
+| H2.10 | Título más corto: "Analizador de Imágenes" | `feature/h2-title` | CA-10 | 🟢 |
+| H2.11 | Resultados con 5 etiquetas como máximo y porcentajes con 3 decimales, redondeados hacia abajo | `feature/h2-results-format` | CA-13 | ⚪ |
+| H2.12 | Botón "Nuevo análisis", que oculta el formulario tras un análisis correcto y lo vuelve a mostrar | `feature/h2-new-analysis` | CA-14 | ⚪ |
 
 ## H3. Verificación y entrega
 
