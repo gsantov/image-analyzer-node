@@ -31,6 +31,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Indicador de carga que cubre la pantalla mientras se analiza la imagen. Aún no se muestra en la página.
 - Sección de resultados con la imagen analizada y cada etiqueta con su porcentaje de confianza, sin redondear. Aún no se muestra en la página.
 - Análisis completo desde el navegador: la página envía la imagen válida, se bloquea mientras espera, y muestra los resultados o un aviso con el error o la falta de etiquetas.
+- Los resultados anteriores se quitan al iniciar un nuevo análisis, para no confundirlos con los de la imagen nueva. Se conservan si el archivo nuevo no es válido.
 
 #### Refactored
 

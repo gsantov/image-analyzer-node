@@ -98,4 +98,38 @@ describe('AnalyzerPage', () => {
     expect(results()).toBeNull();
     expect(toastMessages()).toEqual([['error', 'No se pudo conectar con el servidor.']]);
   });
+
+  describe('con resultados de un análisis anterior', () => {
+    beforeEach(async () => {
+      await analyze(PHOTO);
+      finishAnalysis.resolve([{ label: 'Dog', confidence: 0.98 }]);
+      await settle();
+    });
+
+    it('los quita mientras analiza otra imagen y después muestra los nuevos', async () => {
+      await analyze(new File(['otra'], 'gato.png', { type: 'image/png' }));
+
+      expect(results()).toBeNull();
+
+      finishAnalysis.resolve([{ label: 'Cat', confidence: 0.95 }]);
+      await settle();
+
+      expect(results()?.textContent).toContain('Cat');
+      expect(results()?.textContent).not.toContain('Dog');
+    });
+
+    it('los conserva si el archivo nuevo no es válido', async () => {
+      await analyze(null);
+
+      expect(results()?.textContent).toContain('Dog');
+    });
+
+    it('deja la sección vacía si el nuevo análisis falla', async () => {
+      await analyze(PHOTO);
+      finishAnalysis.reject(new Error('No se pudo conectar con el servidor.'));
+      await settle();
+
+      expect(results()).toBeNull();
+    });
+  });
 });
