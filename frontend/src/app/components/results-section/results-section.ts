@@ -1,50 +1,32 @@
-import { PercentPipe } from '@angular/common';
-import { Component, effect, input, signal } from '@angular/core';
+import { Component, computed, effect, input, signal } from '@angular/core';
 import { Tag } from '../../models/analysis.model';
+import { ConfidencePipe } from '../../pipes/confidence.pipe';
+import { ConfidenceLevel, ConfidenceLevelPipe } from '../../pipes/confidence-level.pipe';
+import { FileDetailsPipe } from '../../pipes/file-details.pipe';
+
+/** Vision devuelve las etiquetas de mayor a menor confianza: se muestran las primeras. */
+const MAX_TAGS = 5;
+
+const LEVEL_CLASSES: Record<ConfidenceLevel, string> = {
+  'muy alta': 'bg-green-100 text-green-800',
+  alta: 'bg-green-100 text-green-800',
+  media: 'bg-amber-100 text-amber-800',
+  baja: 'bg-red-100 text-red-800',
+};
 
 @Component({
   selector: 'app-results-section',
-  imports: [PercentPipe],
-  template: `
-    <section
-      aria-labelledby="results-title"
-      class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
-    >
-      <h2 id="results-title" class="text-xl font-bold">Resultados</h2>
-      <div class="grid gap-6 md:grid-cols-2">
-        <img
-          [src]="imageUrl()"
-          alt="Imagen analizada"
-          class="max-h-80 w-full rounded-lg bg-slate-100 object-contain"
-        />
-        @if (tags().length) {
-          <ul class="flex flex-col gap-3">
-            @for (tag of tags(); track $index) {
-              <li class="flex flex-col gap-1">
-                <div class="flex justify-between gap-4">
-                  <span class="font-medium">{{ tag.label }}</span>
-                  <span class="text-slate-600">{{ tag.confidence | percent: allDecimals }}</span>
-                </div>
-                <div class="h-2 rounded-full bg-slate-200" aria-hidden="true">
-                  <div
-                    class="h-2 rounded-full bg-blue-700"
-                    [style.width.%]="tag.confidence * 100"
-                  ></div>
-                </div>
-              </li>
-            }
-          </ul>
-        }
-      </div>
-    </section>
-  `,
+  imports: [ConfidencePipe, ConfidenceLevelPipe, FileDetailsPipe],
+  templateUrl: './results-section.html',
 })
 export class ResultsSection {
   readonly image = input.required<File>();
   readonly tags = input.required<Tag[]>();
 
-  /** Hasta 8 decimales: muestra el valor de Vision completo, sin redondear. */
-  protected readonly allDecimals = '1.0-8';
+  /** La primera etiqueta es la de mayor confianza. */
+  protected readonly mainTag = computed(() => this.tags()[0]);
+  protected readonly otherTags = computed(() => this.tags().slice(1, MAX_TAGS));
+  protected readonly levelClasses = LEVEL_CLASSES;
 
   protected readonly imageUrl = signal('');
 

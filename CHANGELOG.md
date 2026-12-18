@@ -32,10 +32,26 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Sección de resultados con la imagen analizada y cada etiqueta con su porcentaje de confianza, sin redondear. Aún no se muestra en la página.
 - Análisis completo desde el navegador: la página envía la imagen válida, se bloquea mientras espera, y muestra los resultados o un aviso con el error o la falta de etiquetas.
 - Los resultados anteriores se quitan al iniciar un nuevo análisis, para no confundirlos con los de la imagen nueva. Se conservan si el archivo nuevo no es válido.
+- Variables de entorno `LABELS_LANGUAGE`, para elegir si las etiquetas se devuelven en inglés (`en`, por defecto) o en español (`es`), y `GOOGLE_TRANSLATE_API_KEY`, para usar una clave distinta de la de Vision con Cloud Translation. Un idioma no admitido impide arrancar el servidor. Aún no se traducen las etiquetas.
+- Traducción de las etiquetas con Google Cloud Translation, detrás de la interfaz `LabelTranslator`, para poder cambiar de proveedor. Traduce todas las etiquetas en una sola petición y deja de esperar a los 5 segundos. Aún no está conectada al análisis. **[Arquitectura]**
+- Con `LABELS_LANGUAGE=es`, `POST /api/analyze` devuelve las etiquetas traducidas al español, con la misma confianza y el mismo orden. Si la traducción falla, devuelve las etiquetas en inglés y registra el error, porque el análisis sí se hizo. Con `en`, no se llama a Translation. **[API]**
+
+#### Changed
+
+- El título de la aplicación pasa a ser "Analizador de Imágenes", más breve.
+- Los resultados muestran solo las 5 etiquetas de mayor confianza, y los porcentajes con 3 decimales como máximo, redondeados hacia abajo, para que sean más fáciles de leer. La API sigue devolviendo todas las etiquetas.
+- Tras un análisis correcto, el formulario se oculta y aparece el botón "Nuevo análisis" debajo de los resultados. Al pulsarlo, se quitan los resultados y vuelve el formulario vacío, con el foco en el selector. Si el análisis falla, el formulario sigue visible con el archivo elegido.
+- Primer paso del rediseño de `docs/interfaces/`: fuente Inter, fondo gris claro y un encabezado con icono, el título "Analizador de imágenes" y el subtítulo "Sube una foto y te decimos qué hay en ella.". En móvil, el encabezado se alinea a la izquierda. La fuente se incluye en la aplicación con `@fontsource-variable/inter`, sin depender de un servicio externo. **[Dependencias]**
+- El selector de archivo pasa a ser una zona de carga, en la que también se puede soltar la imagen arrastrándola, con los formatos admitidos y, en móvil, el texto "Elegir una imagen". El botón pasa a llamarse "Analizar imagen" y está desactivado mientras no hay archivo, por lo que ya no se puede analizar sin elegir uno.
+- Al elegir una imagen, la zona de carga se sustituye por una vista previa con su nombre, formato y tamaño, para comprobar que es la correcta antes de analizarla. "Cambiar" abre de nuevo el selector y el botón de la papelera quita la imagen y devuelve el foco al selector.
+- Los errores del archivo se muestran dentro del formulario, junto al archivo y con el botón "Elegir otra imagen", en lugar de con un aviso, para que se vea qué archivo falló. El formato y el tamaño se comprueban al elegir el archivo, y los rechazos del backend por contenido, tamaño o archivo vacío también se muestran ahí. Los errores de conexión y del servicio de análisis siguen como aviso.
+- Los resultados destacan la etiqueta de mayor confianza como "Resultado principal", con su nivel de confianza (muy alta, alta, media o baja), y muestran las demás en "Otras etiquetas detectadas". Bajo la imagen se indican su nombre, formato y tamaño.
+- La pantalla de resultados es más ancha y muestra un encabezado compacto con el botón "Analizar otra imagen", que sustituye a "Nuevo análisis". En móvil, el encabezado dice "Resultados" con un botón para volver, y los botones "Analizar imagen" y "Analizar otra imagen" quedan fijos en la parte inferior, al alcance del pulgar.
 
 #### Refactored
 
 - Archivos de ambos proyectos organizados en carpetas por tipo de pieza, como `services/` o `components/`, para encontrarlos con más facilidad. **[Arquitectura]**
+- Las plantillas de los componentes del frontend pasan a archivos `.html` propios, para separar el marcado de la lógica y editarlo con el resaltado y el formato de HTML.
 
 #### Security
 

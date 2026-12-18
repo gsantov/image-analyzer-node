@@ -58,13 +58,12 @@ sequenceDiagram
     participant BE as Backend
     participant GV as Google Cloud Vision
 
-    U->>FE: Selecciona un archivo y pulsa "Analizar"
+    U->>FE: Selecciona un archivo y pulsa "Analizar imagen"
     FE->>FE: Valida existencia, tamaño y formato
     alt Archivo no válido
-        FE-->>U: Toast. Se conservan los resultados anteriores
+        FE-->>U: Toast
     else Archivo válido
         FE->>FE: Muestra el spinner y bloquea la interfaz
-        FE->>FE: Reinicia los resultados
         FE->>BE: POST /api/analyze
         BE->>BE: Valida existencia, tamaño y contenido
         alt Imagen rechazada
@@ -79,15 +78,20 @@ sequenceDiagram
             end
         end
         alt Respuesta correcta
-            FE-->>U: Imagen y etiquetas
+            FE-->>U: Imagen, 5 etiquetas como máximo y botón "Analizar otra imagen"
+            FE->>FE: Oculta el formulario
         else Error
             FE-->>U: Toast con el mensaje
         end
         FE->>FE: Quita el spinner y desbloquea la interfaz
     end
+    opt Hay resultados
+        U->>FE: Pulsa "Analizar otra imagen"
+        FE-->>U: Quita los resultados y muestra el formulario vacío
+    end
 ```
 
-El primer análisis y los siguientes usan el mismo flujo. En el primero, reiniciar los resultados no tiene efecto.
+Tras un análisis correcto, el formulario se oculta hasta que el usuario pulsa "Analizar otra imagen" (D-09). Si el análisis falla, el formulario sigue visible para intentarlo de nuevo.
 
 ## 4. Componentes del sistema
 
@@ -106,9 +110,10 @@ flowchart TD
 
 | Componente | Responsabilidad |
 |---|---|
-| `AnalyzerPage` | Coordina el flujo y mantiene el estado: carga y resultado. Es el único que conoce a los demás |
-| `ImageUploadForm` | Muestra el selector y el botón. Emite el archivo elegido, o `null`, al pulsar "Analizar" |
-| `ResultsSection` | Muestra la imagen y las etiquetas que recibe, con el porcentaje |
+| `AnalyzerPage` | Coordina el flujo y mantiene el estado: carga y resultado. Muestra el formulario o, si hay resultado, el botón "Analizar otra imagen". Es el único que conoce a los demás |
+| `ImageUploadForm` | Muestra el selector y el botón. Emite el archivo elegido al pulsar "Analizar imagen" |
+| `ResultsSection` | Muestra la imagen y las 5 primeras etiquetas que recibe, con el porcentaje |
+| `ConfidencePipe` | Convierte `confidence` en un porcentaje con 3 decimales como máximo, redondeado hacia abajo |
 | `LoadingOverlay` | Muestra el spinner sobre toda la pantalla |
 | `validateImage` | Función pura que devuelve el problema del archivo, si lo hay |
 | `AnalyzeApi` | Envía la imagen y convierte los errores HTTP en un mensaje para el usuario |
@@ -116,10 +121,15 @@ flowchart TD
 
 Detalles relevantes:
 
-- El botón "Analizar" permanece activo sin archivo, para que el toast pueda explicar qué falta (CA-11).
+- La interfaz sigue el diseño de `docs/interfaces/` (D-11), con la fuente Inter instalada con `@fontsource-variable/inter`, sin peticiones a servicios externos.
+- El botón "Analizar imagen" está desactivado mientras no hay archivo (CA-11).
+- Los problemas del archivo se muestran en línea en el formulario. `AnalyzeApi` expone el código de error, para separar `IMAGE_REQUIRED`, `IMAGE_TOO_LARGE` y `UNSUPPORTED_IMAGE_FORMAT`, que se muestran en línea, de los demás, que se muestran con toast (D-12).
+- El resultado principal es la primera etiqueta, con su nivel de confianza (D-13).
 - Durante la carga, el contenido de la página recibe el atributo `inert`, que también bloquea el teclado (CA-12).
 - La imagen se muestra con una URL local (`URL.createObjectURL`), que se libera al reemplazarla o al destruir el componente.
-- El porcentaje se formatea con el `PercentPipe` de Angular, con hasta 8 decimales, para mostrar el valor de Vision sin redondear (D-07).
+- El porcentaje se formatea con `ConfidencePipe`: 3 decimales como máximo, redondeados hacia abajo (D-07). Antes de redondear se ajusta a 8 decimales, para que errores de coma flotante no conviertan 29% en 28.999%. La barra usa el valor exacto.
+- Se muestran las 5 primeras etiquetas, que son las de mayor confianza porque Vision las devuelve ordenadas (D-08).
+- Al pulsar "Analizar otra imagen", el botón desaparece, así que el foco pasa al selector de archivo.
 
 ### 4.2 Backend
 
@@ -131,6 +141,8 @@ flowchart LR
     SV --> VAL[validateImage]
     SV --> IA{{ImageAnalyzer}}
     GVA[GoogleVisionAnalyzer] -.implementa.-> IA
+    SV -.opcional.-> LT{{LabelTranslator}}
+    GTT[GoogleTranslateTranslator] -.implementa.-> LT
     UP & CT -.errores.-> EH[errorHandler]
 ```
 
@@ -141,10 +153,12 @@ flowchart LR
 | `loadConfig` | Lee y valida las variables de entorno |
 | `uploadImage` | Extrae el archivo con Multer, en memoria y con límite de tamaño |
 | `AnalyzeController` | Toma la imagen de la petición, llama a `AnalyzeService` y responde `200` con `tags`. No contiene reglas de negocio |
-| `AnalyzeService` | Ejecuta el caso de uso: valida la imagen y obtiene sus etiquetas mediante `ImageAnalyzer`. No conoce Express ni Google |
+| `AnalyzeService` | Ejecuta el caso de uso: valida la imagen, obtiene sus etiquetas mediante `ImageAnalyzer` y, si recibió un `LabelTranslator`, las traduce. No conoce Express ni Google |
 | `validateImage` | Función pura que comprueba que hay contenido y que es JPEG o PNG |
 | `ImageAnalyzer` | Interfaz: recibe los bytes de la imagen y devuelve etiquetas |
 | `GoogleVisionAnalyzer` | Construye la petición a Vision, aplica el tiempo máximo y convierte respuestas y fallos al modelo propio |
+| `LabelTranslator` | Interfaz: recibe los textos de las etiquetas y los devuelve traducidos, en el mismo orden |
+| `GoogleTranslateTranslator` | Traduce todas las etiquetas en una sola petición a Cloud Translation, con 5 segundos de tiempo máximo |
 | `AppError` | Error con código interno, estado HTTP y mensaje público |
 | `errorHandler` | Convierte cualquier error al formato estándar y lo registra |
 
@@ -171,7 +185,7 @@ Contrato comprobado en la documentación oficial el 2026-12-17:
 | Operación | `POST https://vision.googleapis.com/v1/images:annotate`, con la característica `LABEL_DETECTION` y la imagen en base64 | [Etiquetas](https://docs.cloud.google.com/vision/docs/labels) |
 | Campos de cada etiqueta | `description` pasa a `label` y `score`, entre 0 y 1, pasa a `confidence`. El campo `confidence` de Vision está obsoleto | [AnnotateImageResponse](https://docs.cloud.google.com/vision/docs/reference/rest/v1/AnnotateImageResponse) |
 | Cantidad de etiquetas | 10 como máximo si no se indica `maxResults` | [Etiquetas](https://docs.cloud.google.com/vision/docs/labels) |
-| Idioma | Solo inglés | [Etiquetas](https://docs.cloud.google.com/vision/docs/labels) |
+| Idioma | Solo inglés. Para mostrarlas en español se usa Cloud Translation (D-01) | [Etiquetas](https://docs.cloud.google.com/vision/docs/labels) |
 | Errores por imagen | Campo `error` dentro de la respuesta de cada imagen. Se comprueba aunque la petición HTTP sea correcta | [AnnotateImageResponse](https://docs.cloud.google.com/vision/docs/reference/rest/v1/AnnotateImageResponse) |
 | Límites | 20 MB por imagen y 10 MB por petición JSON. Una imagen de 2 MB ocupa cerca de 2,8 MB en base64 | [Cuotas](https://docs.cloud.google.com/vision/quotas) |
 | Cuota | 1800 peticiones por minuto y proyecto | [Cuotas](https://docs.cloud.google.com/vision/quotas) |
@@ -191,6 +205,12 @@ Se usa la cantidad de etiquetas por defecto del proveedor, porque ninguna fuente
 3. Cambiar la variable de entorno de la API key en `loadConfig`, `.env.example` y el README.
 
 El controlador, el servicio, el contrato de la API y el frontend no cambian. Para mantenerlo así, ningún tipo ni nombre de Google puede aparecer en `ImageAnalyzer` ni en `AnalyzeService`.
+
+**Google Cloud Translation**, opcional (D-01). Solo se usa si `LABELS_LANGUAGE` no es `en`, y solo `GoogleTranslateTranslator` conoce su formato:
+
+- Usa la versión básica de la API (v2), que admite API keys: una petición `POST https://translation.googleapis.com/language/translate/v2` con todas las etiquetas en `q`, `source=en`, `target` con el idioma configurado y `format=text`.
+- El formato de la petición y de la respuesta se comprobó con una petición real en H2.17 (P-02). La API debe estar activada en el proyecto de Google Cloud: si no, responde 403 `PERMISSION_DENIED`. Los límites y el costo se consultan en la documentación oficial.
+- Si Translation falla o no responde en 5 segundos, `AnalyzeService` devuelve las etiquetas en inglés y registra el error (D-14). El usuario no ve un error, porque el análisis sí se hizo.
 
 ### 4.4 Persistencia y almacenamiento (si aplica)
 
@@ -221,6 +241,9 @@ image-analyzer-node/
 │   │   │   └── validate-image.ts
 │   │   ├── providers/
 │   │   │   ├── image-analyzer.ts
+│   │   │   ├── label-translator.ts
+│   │   │   ├── google-translate/
+│   │   │   │   └── google-translate-translator.ts
 │   │   │   └── google-vision/
 │   │   │       └── google-vision-analyzer.ts
 │   │   ├── errors/
@@ -229,12 +252,15 @@ image-analyzer-node/
 │   │   │   └── ai-service.errors.ts
 │   │   ├── app.ts
 │   │   └── server.ts
+│   ├── .dockerignore
 │   ├── .env.example
+│   ├── Dockerfile
 │   └── package.json
 ├── frontend/
 │   ├── src/app/
 │   │   ├── pages/
 │   │   │   └── analyzer/
+│   │   │       ├── analyzer-page.html
 │   │   │       └── analyzer-page.ts
 │   │   ├── components/
 │   │   │   ├── image-upload-form/
@@ -246,9 +272,15 @@ image-analyzer-node/
 │   │   │   └── toast.service.ts
 │   │   ├── models/
 │   │   │   └── analysis.model.ts
+│   │   ├── pipes/
+│   │   │   └── confidence.pipe.ts
 │   │   ├── validators/
 │   │   │   └── validate-image.ts
+│   │   ├── app.html
 │   │   └── app.ts
+│   ├── .dockerignore
+│   ├── Dockerfile
+│   ├── nginx.conf
 │   ├── proxy.conf.json
 │   └── package.json
 ├── docs/
@@ -256,9 +288,12 @@ image-analyzer-node/
 ├── .gitignore
 ├── CHANGELOG.md
 ├── CLAUDE.md
+├── docker-compose.yml
 ├── PROJECT_STATUS.md
 └── README.md
 ```
+
+Cada componente del frontend tiene su plantilla en un archivo `.html` con su mismo nombre, junto al `.ts` (D-10).
 
 ### 5.2 Responsabilidad de carpetas y archivos
 
@@ -270,14 +305,18 @@ image-analyzer-node/
 | `backend/src/controllers/` | Traducción entre HTTP y los servicios |
 | `backend/src/services/` | Casos de uso, sin dependencias de Express ni de Google |
 | `backend/src/validators/` | Reglas sobre la imagen, como funciones puras |
-| `backend/src/providers/` | La interfaz `ImageAnalyzer` y una carpeta por cada proveedor |
+| `backend/src/providers/` | Las interfaces `ImageAnalyzer` y `LabelTranslator`, y una carpeta por cada proveedor |
 | `backend/src/errors/` | Error base y errores propios de la aplicación |
 | `frontend/src/app/pages/` | Páginas, que coordinan el flujo |
 | `frontend/src/app/components/` | Piezas visuales, cada una en su carpeta |
 | `frontend/src/app/services/` | Comunicación con la API y avisos |
 | `frontend/src/app/models/` | Tipos de datos compartidos |
+| `frontend/src/app/pipes/` | Formato de los datos en las plantillas |
 | `frontend/src/app/validators/` | Reglas sobre la imagen antes de enviarla |
 | `frontend/proxy.conf.json` | Envío de `/api` al backend en desarrollo |
+| `backend/Dockerfile` y `frontend/Dockerfile` | Imagen de cada aplicación |
+| `frontend/nginx.conf` | Servidor de la imagen del frontend: sirve Angular y envía `/api` al backend |
+| `docker-compose.yml` | Ejecución de ambas imágenes juntas |
 
 Cada archivo de pruebas se ubica junto al código que prueba: `*.test.ts` en el backend y `*.spec.ts`, la convención de Angular, en el frontend. Los nombres que genere Angular CLI tienen preferencia sobre los de este árbol.
 
@@ -354,7 +393,7 @@ Sin etiquetas detectadas:
 
 | Modelo | Campo | Tipo | Nulo | Descripción |
 |---|---|---|---|---|
-| `Tag` | `label` | string | No | Etiqueta tal como la devuelve Vision |
+| `Tag` | `label` | string | No | Etiqueta tal como la devuelve Vision, o traducida si `LABELS_LANGUAGE` lo pide |
 | | `confidence` | number | No | Entre 0 y 1 |
 | `AnalyzeResponse` | `tags` | `Tag[]` | No | Puede estar vacío. Conserva el orden de Vision |
 | `ErrorResponse` | `error.code` | string | No | Código estable para programas |
@@ -400,13 +439,14 @@ No hay reintentos automáticos: el usuario puede repetir el análisis y así no 
 
 ### 8.3 Comportamiento del frontend
 
-| Situación | Toast | Resultados |
-|---|---|---|
-| Archivo no válido antes de enviar | El mismo mensaje del catálogo | Se conservan |
-| Error con el formato estándar | `error.message` | Vacíos |
-| Sin conexión con el backend | No se pudo conectar con el servidor. | Vacíos |
-| Error con otro formato | Ocurrió un error inesperado. Inténtalo de nuevo. | Vacíos |
-| Respuesta correcta sin etiquetas | No se detectaron etiquetas en la imagen. | Imagen sin lista |
+| Situación | Dónde se muestra | Mensaje | Resultados |
+|---|---|---|---|
+| Archivo no válido antes de enviar | En línea, en el formulario | El mismo mensaje del catálogo | Vacíos, porque el formulario solo se muestra sin resultados |
+| El backend rechaza el archivo: `400`, `413` o `415` | En línea, en el formulario | `error.message` | Vacíos |
+| Otro error con el formato estándar | Toast | `error.message` | Vacíos |
+| Sin conexión con el backend | Toast | No se pudo conectar con el servidor. | Vacíos |
+| Error con otro formato | Toast | Ocurrió un error inesperado. Inténtalo de nuevo. | Vacíos |
+| Respuesta correcta sin etiquetas | Toast | No se detectaron etiquetas en la imagen. | Imagen sin lista |
 
 En todos los casos se retira el spinner y se desbloquea la interfaz. Con el proxy de desarrollo, un backend detenido llega como un 502 vacío. Por eso, un error 5xx sin el formato estándar se trata como falta de conexión.
 
@@ -423,6 +463,8 @@ La validación del frontend mejora la experiencia. La del backend es la que prot
 Otras medidas:
 
 - La API key se lee de una variable de entorno y nunca se registra ni se devuelve.
+- Con Docker, la API key llega al contenedor al ejecutarse, mediante `env_file`. `.dockerignore` excluye `.env`, así que nunca queda dentro de una imagen.
+- El contenedor del backend se ejecuta con un usuario sin privilegios y no publica su puerto: solo Nginx lo usa.
 - Se recomienda restringir la clave a Cloud Vision en la consola de Google Cloud.
 - Los errores no exponen trazas ni respuestas del proveedor.
 - Se desactiva la cabecera `X-Powered-By`.
@@ -436,11 +478,14 @@ El endpoint no limita la cantidad de peticiones. Es suficiente para uso local, p
 |---|---|---|---|
 | `GOOGLE_VISION_API_KEY` | Sí | Ninguno | API key con acceso a Cloud Vision |
 | `PORT` | No | `3000` | Puerto del backend |
+| `LABELS_LANGUAGE` | No | `en` | Idioma de las etiquetas: `en` o `es`. Con `es`, se traducen con Cloud Translation |
+| `GOOGLE_TRANSLATE_API_KEY` | No | El valor de `GOOGLE_VISION_API_KEY` | API key con acceso a Cloud Translation. Solo se usa si `LABELS_LANGUAGE` no es `en` |
 
 - Los valores reales van en `backend/.env`, excluido de Git. `backend/.env.example` muestra los nombres, sin valores secretos.
 - Node.js carga el archivo con su opción nativa `--env-file-if-exists`, sin `dotenv`. Si el archivo no existe, se usan las variables del sistema.
 - El tamaño máximo (2 097 152 bytes) y el tiempo de espera (10 segundos) son constantes en el código, porque no cambian entre entornos.
-- El frontend no necesita variables. Si se cambia `PORT`, también debe cambiarse `proxy.conf.json`.
+- El frontend no necesita variables. Si se cambia `PORT`, también debe cambiarse `proxy.conf.json`, y con Docker, `nginx.conf`.
+- `docker-compose.yml` pasa `backend/.env` al contenedor del backend con `env_file`.
 
 ## 11. Logging y observabilidad
 
@@ -467,7 +512,9 @@ Las pruebas automatizadas no usan la red ni necesitan una API key. No se añaden
 
 ## 13. Despliegue y ejecución local (si aplica)
 
-El despliegue y Docker están fuera del alcance. Para la ejecución local:
+El despliegue en la nube está fuera del alcance. Hay dos formas de ejecutar la aplicación en local.
+
+**Desarrollo**, con un servidor para cada aplicación:
 
 | Aplicación | Instalación | Ejecución | Dirección |
 |---|---|---|---|
@@ -475,6 +522,24 @@ El despliegue y Docker están fuera del alcance. Para la ejecución local:
 | Frontend | `npm ci` en `frontend/` | `npm start` | `http://localhost:4200` |
 
 Ambos proyectos ofrecen también `npm test`, `npm run lint` y `npm run build`.
+
+**Docker**, con `docker compose up --build` en la raíz, después de crear `backend/.env` (D-04, CA-23):
+
+| Servicio | Imagen | Puerto |
+|---|---|---|
+| `frontend` | Compilación de Angular servida por Nginx (`nginx:alpine`) | `8080` en el equipo, `http://localhost:8080` |
+| `backend` | Compilación del backend con Node 24 (`node:24-alpine`) y solo las dependencias de producción | `3000`, solo dentro de la red de Docker |
+
+```mermaid
+flowchart LR
+    B[Navegador] -->|localhost:8080| N[frontend: Nginx]
+    N -->|/api| A[backend: Express]
+    A -->|HTTPS| V[Google Cloud Vision]
+```
+
+- Nginx hace el papel de `proxy.conf.json`: sirve los archivos de Angular y envía `/api` al servicio `backend`, así que el código no cambia.
+- Nginx acepta peticiones de hasta 5 MB. Su límite por defecto, 1 MB, rechazaría imágenes válidas con una página HTML. Así, un archivo de más de 2 MB llega al backend, que responde con `IMAGE_TOO_LARGE`.
+- Las imágenes se construyen en varias etapas: las herramientas de compilación no quedan en la imagen final.
 
 ## 14. Decisiones pendientes y riesgos técnicos
 

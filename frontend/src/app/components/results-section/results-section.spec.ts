@@ -25,36 +25,69 @@ describe('ResultsSection', () => {
     await fixture.whenStable();
   }
 
-  const shownTags = () =>
+  const mainResult = () => element.querySelector('[data-testid=main-result]');
+  const otherTags = () =>
     [...element.querySelectorAll('li')].map((item) =>
       [...item.querySelectorAll('span')].map((span) => span.textContent?.trim()),
     );
 
-  it('muestra la imagen analizada', async () => {
+  it('muestra la imagen analizada con su nombre, formato y tamaño', async () => {
     await show(PHOTO, []);
 
     const image = element.querySelector('img');
     expect(image?.getAttribute('src')).toBe('blob:perro.jpg');
     expect(image?.alt).toBe('Imagen analizada');
+    expect(element.textContent).toContain('perro.jpg · JPG · 1 KB');
   });
 
-  it('muestra cada etiqueta con su confianza en porcentaje, sin redondear y en el orden recibido', async () => {
+  it('destaca la primera etiqueta como resultado principal, con su nivel de confianza', async () => {
     await show(PHOTO, [
-      { label: 'Dog', confidence: 0.98 },
       { label: 'Labrador Retriever', confidence: 0.9955745 },
+      { label: 'Dog', confidence: 0.6 },
+    ]);
+
+    expect(mainResult()?.textContent).toContain('Resultado principal');
+    expect(mainResult()?.textContent).toContain('Labrador Retriever');
+    expect(mainResult()?.textContent).toContain('99.557%');
+    expect(mainResult()?.textContent).toContain('Confianza muy alta');
+  });
+
+  it('muestra las demás etiquetas con su confianza, con 3 decimales como máximo y en el orden recibido', async () => {
+    await show(PHOTO, [
+      { label: 'Labrador Retriever', confidence: 0.9955745 },
+      { label: 'Dog', confidence: 0.98 },
       { label: 'Grass', confidence: 0.12345678 },
     ]);
 
-    expect(shownTags()).toEqual([
+    expect(element.textContent).toContain('Otras etiquetas detectadas');
+    expect(otherTags()).toEqual([
       ['Dog', '98%'],
-      ['Labrador Retriever', '99.55745%'],
-      ['Grass', '12.345678%'],
+      ['Grass', '12.345%'],
     ]);
   });
 
-  it('no muestra la lista si no hay etiquetas', async () => {
+  it('muestra solo las 5 primeras etiquetas en total', async () => {
+    const labels = ['Dog', 'Mammal', 'Snout', 'Puppy', 'Grass', 'Plant', 'Sky'];
+    await show(
+      PHOTO,
+      labels.map((label, index) => ({ label, confidence: 0.9 - index / 10 })),
+    );
+
+    expect(mainResult()?.textContent).toContain('Dog');
+    expect(otherTags().map(([label]) => label)).toEqual(['Mammal', 'Snout', 'Puppy', 'Grass']);
+  });
+
+  it('no muestra otras etiquetas si solo hay una', async () => {
+    await show(PHOTO, [{ label: 'Dog', confidence: 0.98 }]);
+
+    expect(mainResult()).not.toBeNull();
+    expect(element.textContent).not.toContain('Otras etiquetas detectadas');
+  });
+
+  it('no muestra resultado principal ni lista si no hay etiquetas', async () => {
     await show(PHOTO, []);
 
+    expect(mainResult()).toBeNull();
     expect(element.querySelector('ul')).toBeNull();
   });
 

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Tag } from '../../models/analysis.model';
-import { AnalyzeApi } from '../../services/analyze-api';
+import { AnalyzeApi, AnalyzeError } from '../../services/analyze-api';
 import { ToastService } from '../../services/toast.service';
 import { AnalyzerPage } from './analyzer-page';
 import { ImageUploadForm } from '../../components/image-upload-form/image-upload-form';
@@ -30,8 +30,10 @@ describe('AnalyzerPage', () => {
     await fixture.whenStable();
   });
 
-  const analyze = async (file: File | null) => {
-    fixture.debugElement.query(By.directive(ImageUploadForm)).componentInstance.analyze.emit(file);
+  const uploadForm = () =>
+    fixture.debugElement.query(By.directive(ImageUploadForm)).componentInstance as ImageUploadForm;
+  const analyze = async (file: File) => {
+    uploadForm().analyze.emit(file);
     await fixture.whenStable();
   };
   const settle = async () => {
@@ -46,18 +48,12 @@ describe('AnalyzerPage', () => {
   const isBlocked = () => element.querySelector('main')?.hasAttribute('inert');
   const results = () => element.querySelector('app-results-section');
 
-  it('muestra el título de la aplicación', () => {
-    expect(element.querySelector('h1')?.textContent?.trim()).toBe(
-      'Analizador Inteligente de Contenido de Imágenes',
+  it('muestra el título de la aplicación y explica para qué sirve', () => {
+    const header = element.querySelector('header');
+    expect(header?.querySelector('h1')?.textContent?.trim()).toBe('Analizador de imágenes');
+    expect(header?.querySelector('p')?.textContent?.trim()).toBe(
+      'Sube una foto y te decimos qué hay en ella.',
     );
-  });
-
-  it('avisa del problema y no envía la imagen si el archivo no es válido', async () => {
-    await analyze(null);
-
-    expect(toastMessages()).toEqual([['error', 'Selecciona una imagen para analizar.']]);
-    expect(analyzeApi.analyze).not.toHaveBeenCalled();
-    expect(isLoading()).toBe(false);
   });
 
   it('envía la imagen válida y bloquea la página mientras se analiza', async () => {
@@ -90,46 +86,102 @@ describe('AnalyzerPage', () => {
 
   it('muestra el error y desbloquea la página si el análisis falla', async () => {
     await analyze(PHOTO);
-    finishAnalysis.reject(new Error('No se pudo conectar con el servidor.'));
+    finishAnalysis.reject(new AnalyzeError('No se pudo conectar con el servidor.', null));
     await settle();
 
+    expect(uploadForm().rejection()).toBeNull();
     expect(isLoading()).toBe(false);
     expect(isBlocked()).toBe(false);
     expect(results()).toBeNull();
     expect(toastMessages()).toEqual([['error', 'No se pudo conectar con el servidor.']]);
   });
 
-  describe('con resultados de un análisis anterior', () => {
+  it.each(['IMAGE_REQUIRED', 'IMAGE_TOO_LARGE', 'UNSUPPORTED_IMAGE_FORMAT'])(
+    'pasa al formulario, en lugar de a un aviso, el rechazo del archivo por %s',
+    async (code) => {
+      await analyze(PHOTO);
+      finishAnalysis.reject(new AnalyzeError('El archivo no es una imagen.', code));
+      await settle();
+
+      expect(uploadForm().rejection()).toEqual({
+        file: PHOTO,
+        message: 'El archivo no es una imagen.',
+      });
+      expect(toastMessages()).toEqual([]);
+      expect(isBlocked()).toBe(false);
+    },
+  );
+
+  const form = () => element.querySelector('app-image-upload-form');
+  const newAnalysisButton = () =>
+    [...element.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === 'Analizar otra imagen',
+    );
+  const backButton = () => element.querySelector<HTMLButtonElement>('button[aria-label=Volver]');
+
+  it('oculta el formulario y ofrece un nuevo análisis cuando el análisis termina bien', async () => {
+    await analyze(PHOTO);
+    finishAnalysis.resolve([{ label: 'Dog', confidence: 0.98 }]);
+    await settle();
+
+    expect(form()).toBeNull();
+    expect(newAnalysisButton()).toBeDefined();
+  });
+
+  it('también ofrece un nuevo análisis si no se detectaron etiquetas', async () => {
+    await analyze(PHOTO);
+    finishAnalysis.resolve([]);
+    await settle();
+
+    expect(form()).toBeNull();
+    expect(newAnalysisButton()).toBeDefined();
+  });
+
+  it('mantiene el mismo formulario, con su archivo, si el análisis falla', async () => {
+    const formBefore = form();
+    await analyze(PHOTO);
+    finishAnalysis.reject(new Error('No se pudo conectar con el servidor.'));
+    await settle();
+
+    expect(form()).toBe(formBefore);
+    expect(newAnalysisButton()).toBeUndefined();
+  });
+
+  it('muestra en los resultados el título sin la explicación, y un botón para volver', async () => {
+    await analyze(PHOTO);
+    finishAnalysis.resolve([{ label: 'Dog', confidence: 0.98 }]);
+    await settle();
+
+    expect(element.querySelector('h1')?.textContent?.trim()).toBe('Analizador de imágenes');
+    expect(element.textContent).not.toContain('Sube una foto y te decimos qué hay en ella.');
+    expect(backButton()).not.toBeNull();
+  });
+
+  describe.each([
+    ['"Analizar otra imagen"', () => newAnalysisButton()],
+    ['el botón de volver', () => backButton()],
+  ])('al pulsar %s', (_name, button) => {
     beforeEach(async () => {
       await analyze(PHOTO);
       finishAnalysis.resolve([{ label: 'Dog', confidence: 0.98 }]);
       await settle();
+      button()!.click();
+      await fixture.whenStable();
     });
 
-    it('los quita mientras analiza otra imagen y después muestra los nuevos', async () => {
-      await analyze(new File(['otra'], 'gato.png', { type: 'image/png' }));
-
+    it('quita los resultados y vuelve a mostrar el formulario, con el foco en el selector', () => {
       expect(results()).toBeNull();
+      expect(newAnalysisButton()).toBeUndefined();
+      expect(document.activeElement).toBe(element.querySelector('input[type=file]'));
+    });
 
+    it('permite analizar otra imagen y muestra solo sus resultados', async () => {
+      await analyze(new File(['otra'], 'gato.png', { type: 'image/png' }));
       finishAnalysis.resolve([{ label: 'Cat', confidence: 0.95 }]);
       await settle();
 
       expect(results()?.textContent).toContain('Cat');
       expect(results()?.textContent).not.toContain('Dog');
-    });
-
-    it('los conserva si el archivo nuevo no es válido', async () => {
-      await analyze(null);
-
-      expect(results()?.textContent).toContain('Dog');
-    });
-
-    it('deja la sección vacía si el nuevo análisis falla', async () => {
-      await analyze(PHOTO);
-      finishAnalysis.reject(new Error('No se pudo conectar con el servidor.'));
-      await settle();
-
-      expect(results()).toBeNull();
     });
   });
 });
