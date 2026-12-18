@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 > Última actualización: 2026-12-17
-> Hito actual: **H2, Interfaz de usuario**. Siguiente subtarea: **H2.6**
+> Hito actual: **H2, Interfaz de usuario**. Siguiente subtarea: **H2.7**
 
 Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICACION.md), [diseño](docs/02_DISENO_DE_ARQUITECTURA.md) y [changelog](CHANGELOG.md).
 
@@ -78,7 +78,7 @@ Los dos análisis correctos tardaron menos de un segundo.
 | H2.3 | Pantalla inicial con el formulario, que avisa si el archivo no es válido | `feature/h2-upload-form` | CA-10, CA-11 | 🟢 |
 | H2.4 | Archivos de ambos proyectos organizados en carpetas por tipo de pieza | `refactor/h2-folder-structure` | CA-20 | 🟢 |
 | H2.5 | Servicio que envía la imagen e interpreta los errores, con proxy de desarrollo | `feature/h2-analyze-api` | CA-15 | 🟢 |
-| H2.6 | Indicador de carga a pantalla completa | `feature/h2-loading-overlay` | CA-12 | ⚪ |
+| H2.6 | Indicador de carga a pantalla completa | `feature/h2-loading-overlay` | CA-12 | 🟢 |
 | H2.7 | Sección de resultados con imagen, etiquetas y porcentajes | `feature/h2-results` | CA-13 | ⚪ |
 | H2.8 | Flujo del primer análisis, con bloqueo de la interfaz y avisos | `feature/h2-analyze-flow` | CA-12, CA-13, CA-15, CA-16 | ⚪ |
 | H2.9 | Reinicio de resultados en los análisis siguientes | `feature/h2-reanalyze` | CA-14 | ⚪ |
