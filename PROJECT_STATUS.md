@@ -9,10 +9,10 @@ Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICA
 
 | Hito | Resultado | Depende de | Estado |
 |---|---|---|---|
-| H0. Preparación | Documentación aprobada3 y ambos proyectos creados | Ninguno | 🟢 |
+| H0. Preparación | Documentación aprobada y ambos proyectos creados | Ninguno | 🟢 |
 | H1. API de análisis | `POST /api/analyze` completo y comprobado con Vision real | H0 | 🟢 |
 | H2. Interfaz de usuario | Flujo completo en el navegador, con el rediseño y la traducción opcional | H0, H1 | 🟢 |
-| H3. Verificación y entrega | Docker, diseño responsivo revisado, README y repositorio listo | H1, H2 | 🟡 |
+| H3. Verificación y entrega | Docker, diseño responsivo revisado, README y repositorio listo | H1, H2 | 🟢 |
 
 **Estados:** ⚪ Pendiente · 🟡 En curso · 🟢 Completado · 🔴 Bloqueado
 
