@@ -39,7 +39,7 @@ Flujo del backend: `uploadImage` (Multer) → `AnalyzeController` → `AnalyzeSe
 - Los errores se lanzan como `AppError` y un único `errorHandler` los convierte en `{ "error": { "code", "message" } }`.
 - El frontend y el backend validan la imagen por separado. El backend comprueba los primeros bytes, no el nombre.
 
-En el frontend, `AnalyzerPage` coordina el flujo y guarda el estado con signals. Los mensajes al usuario se muestran siempre con toast. En desarrollo, un proxy de Angular envía `/api` al backend, en lugar de usar CORS.
+En el frontend, `AnalyzerPage` coordina el flujo y guarda el estado con signals. Los errores del archivo se muestran en el formulario, incluidos los que rechaza el backend (`400`, `413` y `415`); los demás mensajes, con toast. En desarrollo, un proxy de Angular envía `/api` al backend, en lugar de usar CORS.
 
 ## Particularidades
 

@@ -20,6 +20,8 @@ describe('ImageUploadForm', () => {
   const fileInput = () => element.querySelector<HTMLInputElement>('input[type=file]')!;
   const dropZone = () => element.querySelector('label[for=image]');
   const preview = () => element.querySelector('[data-testid=preview]');
+  const fileError = () => element.querySelector('[data-testid=file-error]');
+  const alertText = () => element.querySelector('[role=alert]')?.textContent?.trim();
   const buttonNamed = (name: string) =>
     [...element.querySelectorAll('button')].find(
       (button) => (button.getAttribute('aria-label') ?? button.textContent?.trim()) === name,
@@ -140,5 +142,69 @@ describe('ImageUploadForm', () => {
     fixture.componentInstance.focus();
 
     expect(document.activeElement).toBe(fileInput());
+  });
+
+  describe('con un archivo que no se puede analizar', () => {
+    const GIF = new File(['GIF89a'], 'animacion.gif', { type: 'image/gif' });
+
+    it('muestra el error en lugar de la vista previa y desactiva el botón', async () => {
+      await choose([GIF]);
+
+      expect(preview()).toBeNull();
+      expect(fileError()?.textContent).toContain('animacion.gif');
+      expect(alertText()).toBe('El archivo debe ser una imagen JPG, JPEG o PNG.');
+      expect(analyzeButton().disabled).toBe(true);
+    });
+
+    it('también comprueba el tamaño', async () => {
+      const big = new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'grande.png', {
+        type: 'image/png',
+      });
+
+      await choose([big]);
+
+      expect(alertText()).toBe('La imagen no puede superar los 2 MB.');
+    });
+
+    it('abre el selector al pulsar "Elegir otra imagen"', async () => {
+      await choose([GIF]);
+      const openPicker = vi.spyOn(fileInput(), 'click').mockImplementation(() => undefined);
+
+      buttonNamed('Elegir otra imagen')!.click();
+
+      expect(openPicker).toHaveBeenCalled();
+    });
+
+    it('vuelve a la zona de carga al quitar el archivo', async () => {
+      await choose([GIF]);
+
+      buttonNamed('Quitar la imagen')!.click();
+      await fixture.whenStable();
+
+      expect(fileError()).toBeNull();
+      expect(dropZone()).not.toBeNull();
+    });
+
+    it('muestra el error con el que el servidor rechazó el archivo elegido', async () => {
+      await choose([PHOTO]);
+
+      fixture.componentRef.setInput('rejection', { file: PHOTO, message: 'Contenido no válido.' });
+      await fixture.whenStable();
+
+      expect(preview()).toBeNull();
+      expect(alertText()).toBe('Contenido no válido.');
+      expect(analyzeButton().disabled).toBe(true);
+    });
+
+    it('olvida el rechazo del servidor al elegir otro archivo', async () => {
+      await choose([PHOTO]);
+      fixture.componentRef.setInput('rejection', { file: PHOTO, message: 'Contenido no válido.' });
+      await fixture.whenStable();
+
+      await choose([new File(['otra'], 'otra.png', { type: 'image/png' })]);
+
+      expect(fileError()).toBeNull();
+      expect(preview()).not.toBeNull();
+    });
   });
 });
