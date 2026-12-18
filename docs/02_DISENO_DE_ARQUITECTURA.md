@@ -119,7 +119,7 @@ Detalles relevantes:
 - El botón "Analizar" permanece activo sin archivo, para que el toast pueda explicar qué falta (CA-11).
 - Durante la carga, el contenido de la página recibe el atributo `inert`, que también bloquea el teclado (CA-12).
 - La imagen se muestra con una URL local (`URL.createObjectURL`), que se libera al reemplazarla o al destruir el componente.
-- El porcentaje se formatea con el `PercentPipe` de Angular, sin decimales.
+- El porcentaje se formatea con el `PercentPipe` de Angular, con hasta 8 decimales, para mostrar el valor de Vision sin redondear (D-07).
 
 ### 4.2 Backend
 

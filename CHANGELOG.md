@@ -29,6 +29,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Formulario para elegir la imagen, que avisa si el archivo no es válido. Todavía no la envía a la API.
 - Servicio del frontend que envía la imagen a la API y convierte los errores en mensajes para el usuario, con un proxy para el desarrollo. Aún no está conectado al formulario.
 - Indicador de carga que cubre la pantalla mientras se analiza la imagen. Aún no se muestra en la página.
+- Sección de resultados con la imagen analizada y cada etiqueta con su porcentaje de confianza, sin redondear. Aún no se muestra en la página.
 
 #### Refactored
 
