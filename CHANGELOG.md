@@ -42,6 +42,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 #### Refactored
 
 - Archivos de ambos proyectos organizados en carpetas por tipo de pieza, como `services/` o `components/`, para encontrarlos con más facilidad. **[Arquitectura]**
+- Las plantillas de los componentes del frontend pasan a archivos `.html` propios, para separar el marcado de la lógica y editarlo con el resaltado y el formato de HTML.
 
 #### Security
 
