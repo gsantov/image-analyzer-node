@@ -1,0 +1,8 @@
+# Se generan dentro de la imagen.
+node_modules
+dist
+.angular
+
+# Nunca enviar variables de entorno a Docker.
+.env
+.env.*
