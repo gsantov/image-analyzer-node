@@ -46,4 +46,10 @@ describe('ImageUploadForm', () => {
 
     expect(event.defaultPrevented).toBe(true);
   });
+
+  it('puede recibir el foco en el selector de archivo', () => {
+    fixture.componentInstance.focus();
+
+    expect(document.activeElement).toBe(fileInput());
+  });
 });

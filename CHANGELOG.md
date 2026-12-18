@@ -37,6 +37,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 
 - El título de la aplicación pasa a ser "Analizador de Imágenes", más breve.
 - Los resultados muestran solo las 5 etiquetas de mayor confianza, y los porcentajes con 3 decimales como máximo, redondeados hacia abajo, para que sean más fáciles de leer. La API sigue devolviendo todas las etiquetas.
+- Tras un análisis correcto, el formulario se oculta y aparece el botón "Nuevo análisis" debajo de los resultados. Al pulsarlo, se quitan los resultados y vuelve el formulario vacío, con el foco en el selector. Si el análisis falla, el formulario sigue visible con el archivo elegido.
 
 #### Refactored
 
