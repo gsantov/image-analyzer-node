@@ -61,10 +61,9 @@ sequenceDiagram
     U->>FE: Selecciona un archivo y pulsa "Analizar"
     FE->>FE: Valida existencia, tamaño y formato
     alt Archivo no válido
-        FE-->>U: Toast. Se conservan los resultados anteriores
+        FE-->>U: Toast
     else Archivo válido
         FE->>FE: Muestra el spinner y bloquea la interfaz
-        FE->>FE: Reinicia los resultados
         FE->>BE: POST /api/analyze
         BE->>BE: Valida existencia, tamaño y contenido
         alt Imagen rechazada
@@ -79,15 +78,20 @@ sequenceDiagram
             end
         end
         alt Respuesta correcta
-            FE-->>U: Imagen y etiquetas
+            FE-->>U: Imagen, 5 etiquetas como máximo y botón "Nuevo análisis"
+            FE->>FE: Oculta el formulario
         else Error
             FE-->>U: Toast con el mensaje
         end
         FE->>FE: Quita el spinner y desbloquea la interfaz
     end
+    opt Hay resultados
+        U->>FE: Pulsa "Nuevo análisis"
+        FE-->>U: Quita los resultados y muestra el formulario vacío
+    end
 ```
 
-El primer análisis y los siguientes usan el mismo flujo. En el primero, reiniciar los resultados no tiene efecto.
+Tras un análisis correcto, el formulario se oculta hasta que el usuario pulsa "Nuevo análisis" (D-09). Si el análisis falla, el formulario sigue visible para intentarlo de nuevo.
 
 ## 4. Componentes del sistema
 
@@ -106,9 +110,10 @@ flowchart TD
 
 | Componente | Responsabilidad |
 |---|---|
-| `AnalyzerPage` | Coordina el flujo y mantiene el estado: carga y resultado. Es el único que conoce a los demás |
+| `AnalyzerPage` | Coordina el flujo y mantiene el estado: carga y resultado. Muestra el formulario o, si hay resultado, el botón "Nuevo análisis". Es el único que conoce a los demás |
 | `ImageUploadForm` | Muestra el selector y el botón. Emite el archivo elegido, o `null`, al pulsar "Analizar" |
-| `ResultsSection` | Muestra la imagen y las etiquetas que recibe, con el porcentaje |
+| `ResultsSection` | Muestra la imagen y las 5 primeras etiquetas que recibe, con el porcentaje |
+| `ConfidencePipe` | Convierte `confidence` en un porcentaje con 3 decimales como máximo, redondeado hacia abajo |
 | `LoadingOverlay` | Muestra el spinner sobre toda la pantalla |
 | `validateImage` | Función pura que devuelve el problema del archivo, si lo hay |
 | `AnalyzeApi` | Envía la imagen y convierte los errores HTTP en un mensaje para el usuario |
@@ -119,7 +124,9 @@ Detalles relevantes:
 - El botón "Analizar" permanece activo sin archivo, para que el toast pueda explicar qué falta (CA-11).
 - Durante la carga, el contenido de la página recibe el atributo `inert`, que también bloquea el teclado (CA-12).
 - La imagen se muestra con una URL local (`URL.createObjectURL`), que se libera al reemplazarla o al destruir el componente.
-- El porcentaje se formatea con el `PercentPipe` de Angular, con hasta 8 decimales, para mostrar el valor de Vision sin redondear (D-07).
+- El porcentaje se formatea con `ConfidencePipe`: 3 decimales como máximo, redondeados hacia abajo (D-07). Antes de redondear se ajusta a 8 decimales, para que errores de coma flotante no conviertan 29% en 28.999%. La barra usa el valor exacto.
+- Se muestran las 5 primeras etiquetas, que son las de mayor confianza porque Vision las devuelve ordenadas (D-08).
+- Al pulsar "Nuevo análisis", el botón desaparece, así que el foco pasa al selector de archivo.
 
 ### 4.2 Backend
 
@@ -246,6 +253,8 @@ image-analyzer-node/
 │   │   │   └── toast.service.ts
 │   │   ├── models/
 │   │   │   └── analysis.model.ts
+│   │   ├── pipes/
+│   │   │   └── confidence.pipe.ts
 │   │   ├── validators/
 │   │   │   └── validate-image.ts
 │   │   └── app.ts
@@ -276,6 +285,7 @@ image-analyzer-node/
 | `frontend/src/app/components/` | Piezas visuales, cada una en su carpeta |
 | `frontend/src/app/services/` | Comunicación con la API y avisos |
 | `frontend/src/app/models/` | Tipos de datos compartidos |
+| `frontend/src/app/pipes/` | Formato de los datos en las plantillas |
 | `frontend/src/app/validators/` | Reglas sobre la imagen antes de enviarla |
 | `frontend/proxy.conf.json` | Envío de `/api` al backend en desarrollo |
 
@@ -402,7 +412,7 @@ No hay reintentos automáticos: el usuario puede repetir el análisis y así no 
 
 | Situación | Toast | Resultados |
 |---|---|---|
-| Archivo no válido antes de enviar | El mismo mensaje del catálogo | Se conservan |
+| Archivo no válido antes de enviar | El mismo mensaje del catálogo | Vacíos, porque el formulario solo se muestra sin resultados |
 | Error con el formato estándar | `error.message` | Vacíos |
 | Sin conexión con el backend | No se pudo conectar con el servidor. | Vacíos |
 | Error con otro formato | Ocurrió un error inesperado. Inténtalo de nuevo. | Vacíos |

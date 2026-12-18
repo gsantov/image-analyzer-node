@@ -139,7 +139,7 @@ Criterios de evaluación del PDF: funcionalidad completa, calidad del código, m
 | ID | Caso de uso | Actor | Resultado |
 |---|---|---|---|
 | CU-01 | Analizar una imagen | Usuario | Ve la imagen y sus etiquetas |
-| CU-02 | Analizar otra imagen | Usuario | Los resultados anteriores se reemplazan |
+| CU-02 | Analizar otra imagen | Usuario | Pulsa "Nuevo análisis", que quita los resultados y vuelve a mostrar el formulario |
 | CU-03 | Corregir un archivo no válido | Usuario | Un toast explica el problema y puede elegir otro archivo |
 | CU-04 | Ejecutar el proyecto localmente | Evaluador | Ambas aplicaciones funcionan en su equipo |
 
@@ -154,8 +154,8 @@ Criterios de evaluación del PDF: funcionalidad completa, calidad del código, m
 | F-03 | Respuesta y errores de la API | Backend | Etiquetas o error | JSON con `tags` o con `error` | F-01, F-02 | RF-004, RF-012 |
 | F-04 | Formulario y validación previa | Frontend | Archivo elegido | Archivo válido o toast | F-08 | RF-005, RF-006 |
 | F-05 | Envío e indicador de carga | Frontend | Archivo válido | Petición en curso con la interfaz bloqueada | F-03, F-04 | RF-007, RF-008 |
-| F-06 | Sección de resultados | Frontend | Imagen y etiquetas | Imagen y lista con porcentajes | F-05 | RF-009 |
-| F-07 | Nuevo análisis | Frontend | Otro archivo válido | Resultados reiniciados | F-06 | RF-010 |
+| F-06 | Sección de resultados | Frontend | Imagen y etiquetas | Imagen y hasta 5 etiquetas con su porcentaje | F-05 | RF-009 |
+| F-07 | Nuevo análisis | Frontend | Botón "Nuevo análisis" | Resultados reiniciados y formulario vacío | F-06 | RF-010 |
 | F-08 | Notificaciones toast | Frontend | Mensaje | Toast visible | Ninguna | RF-011, RF-012 |
 | F-09 | Configuración y base de los proyectos | Ambos | Variables de entorno | Aplicaciones ejecutables y comprobables | Ninguna | RNF-006, RT-001 a RT-004 |
 | F-10 | Documentación y entrega | Repositorio | Proyecto terminado | README y repositorio accesible | Todas | ENT-001 a ENT-004 |
@@ -171,10 +171,11 @@ Todas son **Must**: cada una cubre un requisito obligatorio.
 | RN-03 | Solo se admiten jpg, jpeg y png | REQ |
 | RN-04 | El frontend y el backend validan de forma independiente. El backend nunca confía en el frontend | REQ |
 | RN-05 | El backend comprueba el formato por el contenido del archivo, no por su nombre | Decisión de diseño |
-| RN-06 | `confidence` es un número entre 0 y 1. Se muestra como porcentaje, sin redondear: 0.98 es 98% y 0.9955745 es 99.55745% | REQ, USR |
+| RN-06 | `confidence` es un número entre 0 y 1. Se muestra como porcentaje con 3 decimales como máximo, redondeado hacia abajo: 0.98 es 98% y 0.9955745 es 99.557% | REQ, USR (D-07) |
 | RN-07 | Un análisis sin etiquetas es un resultado válido, no un error | Decisión de diseño |
-| RN-08 | Los resultados anteriores se reinician cuando el nuevo archivo supera la validación. Un archivo no válido no los borra | ARQ, por el orden de los pasos |
+| RN-08 | Tras un análisis correcto, el formulario se oculta hasta pulsar "Nuevo análisis", que reinicia los resultados. Si el análisis falla, el formulario sigue visible con el archivo elegido | USR (D-09) |
 | RN-09 | Las etiquetas se muestran como las devuelve Vision, sin traducir | USR |
+| RN-10 | Se muestran como máximo 5 etiquetas, las de mayor confianza. La API devuelve todas las que envía Vision | USR (D-08) |
 
 ## 8. Criterios de aceptación
 
@@ -248,12 +249,12 @@ Los códigos HTTP e internos son decisiones de diseño, detalladas en el [catál
 **CA-13. Resultados** (F-06)
 - **Dado** un análisis correcto,
 - **cuando** llega la respuesta,
-- **entonces** se muestran la imagen analizada y cada etiqueta con su porcentaje. Un `confidence` de 0.98 se muestra como 98% y uno de 0.9955745, como 99.55745%, sin redondear.
+- **entonces** se muestran la imagen analizada y las 5 etiquetas de mayor confianza, o menos si Vision devuelve menos, cada una con su porcentaje. El porcentaje tiene 3 decimales como máximo, redondeado hacia abajo: 0.98 se muestra como 98% y 0.9955745, como 99.557%.
 
 **CA-14. Nuevo análisis** (F-07)
-- **Dado** que hay resultados, **cuando** se analiza otro archivo válido, **entonces** los anteriores desaparecen mientras carga y después se muestran los nuevos.
-- **Dado** que hay resultados, **cuando** el archivo nuevo no supera la validación, **entonces** los anteriores se conservan.
-- **Dado** que hay resultados, **cuando** el nuevo análisis falla, **entonces** la sección queda vacía.
+- **Dado** un análisis correcto, con o sin etiquetas, **cuando** se muestran los resultados, **entonces** el formulario se oculta y debajo de los resultados aparece el botón "Nuevo análisis".
+- **Dado** que hay resultados, **cuando** el usuario pulsa "Nuevo análisis", **entonces** los resultados desaparecen, el formulario vuelve a mostrarse sin archivo y el foco pasa al selector.
+- **Dado** que el análisis falla, **cuando** aparece el aviso del error, **entonces** el formulario sigue visible, con el archivo elegido, y no aparece el botón.
 
 **CA-15. Errores del análisis** (F-05, F-08)
 - **Dado** que el backend devuelve un error, **cuando** llega la respuesta, **entonces** un toast muestra su mensaje.
@@ -345,7 +346,9 @@ Fuente de R-02: [precios de Cloud Vision](https://cloud.google.com/vision/pricin
 | D-04 | Docker queda fuera del alcance |
 | D-05 | El PDF de la prueba se publica en el repositorio |
 | D-06 | El backend separa controlador y servicio |
-| D-07 | Los porcentajes se muestran sin redondear, con los decimales que envía Vision |
+| D-07 | Los porcentajes se muestran con 3 decimales como máximo, redondeados hacia abajo. Sustituye a la decisión anterior de mostrarlos sin redondear |
+| D-08 | Se muestran solo las 5 etiquetas de mayor confianza. El límite se aplica en el frontend y la API no cambia |
+| D-09 | Tras un análisis correcto, el formulario se oculta y el botón "Nuevo análisis" lo vuelve a mostrar |
 
 Los puntos que las fuentes no precisaban se propusieron como supuestos y el usuario los aprobó:
 
