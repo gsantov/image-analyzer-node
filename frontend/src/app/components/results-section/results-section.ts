@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, input, signal, viewChild } from '@angular/core';
 import { Tag } from '../../models/analysis.model';
 import { ConfidencePipe } from '../../pipes/confidence.pipe';
 import { ConfidenceLevel, ConfidenceLevelPipe } from '../../pipes/confidence-level.pipe';
@@ -29,6 +29,7 @@ export class ResultsSection {
   protected readonly levelClasses = LEVEL_CLASSES;
 
   protected readonly imageUrl = signal('');
+  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
 
   constructor() {
     // Cada URL retiene el archivo en memoria hasta que se libera.
@@ -37,5 +38,10 @@ export class ResultsSection {
       this.imageUrl.set(url);
       onCleanup(() => URL.revokeObjectURL(url));
     });
+  }
+
+  /** Lleva el foco al título de los resultados. */
+  focus(): void {
+    this.title().nativeElement.focus();
   }
 }

@@ -27,6 +27,7 @@ export class AnalyzerPage {
   private readonly toastService = inject(ToastService);
   private readonly injector = inject(Injector);
   private readonly uploadForm = viewChild(ImageUploadForm);
+  private readonly resultsSection = viewChild(ResultsSection);
 
   protected readonly loading = signal(false);
   protected readonly result = signal<AnalysisResult | null>(null);
@@ -38,6 +39,8 @@ export class AnalyzerPage {
     try {
       const tags = await this.analyzeApi.analyze(file);
       this.result.set({ image: file, tags });
+      // El formulario desaparece: el foco pasa a los resultados, para anunciarlos y seguir desde ahí.
+      afterNextRender(() => this.resultsSection()?.focus(), { injector: this.injector });
       if (!tags.length) this.toastService.showInfo('No se detectaron etiquetas en la imagen.');
     } catch (error) {
       const { message } = error as Error;

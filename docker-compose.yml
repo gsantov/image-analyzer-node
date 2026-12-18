@@ -1,0 +1,17 @@
+# Ejecuta la aplicación completa en http://localhost:8080 con: docker compose up --build
+# Antes hay que crear backend/.env a partir de backend/.env.example.
+services:
+  backend:
+    build: ./backend
+    # La API key se lee al arrancar el contenedor: no entra en ninguna imagen (CA-23).
+    env_file: ./backend/.env
+    # Sin "ports": solo es accesible desde el frontend, dentro de la red de Docker.
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - '8080:80'
+    depends_on:
+      - backend
+    restart: unless-stopped

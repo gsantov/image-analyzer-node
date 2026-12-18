@@ -35,6 +35,8 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Variables de entorno `LABELS_LANGUAGE`, para elegir si las etiquetas se devuelven en inglés (`en`, por defecto) o en español (`es`), y `GOOGLE_TRANSLATE_API_KEY`, para usar una clave distinta de la de Vision con Cloud Translation. Un idioma no admitido impide arrancar el servidor. Aún no se traducen las etiquetas.
 - Traducción de las etiquetas con Google Cloud Translation, detrás de la interfaz `LabelTranslator`, para poder cambiar de proveedor. Traduce todas las etiquetas en una sola petición y deja de esperar a los 5 segundos. Aún no está conectada al análisis. **[Arquitectura]**
 - Con `LABELS_LANGUAGE=es`, `POST /api/analyze` devuelve las etiquetas traducidas al español, con la misma confianza y el mismo orden. Si la traducción falla, devuelve las etiquetas en inglés y registra el error, porque el análisis sí se hizo. Con `en`, no se llama a Translation. **[API]**
+- Imagen Docker del backend, en dos etapas con Node 24: la imagen final solo lleva el código compilado y las dependencias de producción, y se ejecuta sin permisos de administrador. La API key no entra en la imagen: `.dockerignore` excluye los archivos `.env` y la configuración se pasa al arrancar el contenedor.
+- Imagen Docker del frontend, con la compilación de Angular servida por Nginx, y `docker-compose.yml` para ejecutar la aplicación completa en `http://localhost:8080` con `docker compose up --build`. Nginx envía `/api` al backend, que no se publica fuera de Docker, y acepta peticiones de hasta 5 MB para que el backend responda a las imágenes demasiado grandes con su propio error.
 
 #### Changed
 
@@ -47,6 +49,14 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Los errores del archivo se muestran dentro del formulario, junto al archivo y con el botón "Elegir otra imagen", en lugar de con un aviso, para que se vea qué archivo falló. El formato y el tamaño se comprueban al elegir el archivo, y los rechazos del backend por contenido, tamaño o archivo vacío también se muestran ahí. Los errores de conexión y del servicio de análisis siguen como aviso.
 - Los resultados destacan la etiqueta de mayor confianza como "Resultado principal", con su nivel de confianza (muy alta, alta, media o baja), y muestran las demás en "Otras etiquetas detectadas". Bajo la imagen se indican su nombre, formato y tamaño.
 - La pantalla de resultados es más ancha y muestra un encabezado compacto con el botón "Analizar otra imagen", que sustituye a "Nuevo análisis". En móvil, el encabezado dice "Resultados" con un botón para volver, y los botones "Analizar imagen" y "Analizar otra imagen" quedan fijos en la parte inferior, al alcance del pulgar.
+
+- En pantallas mayores que un móvil, los avisos aparecen en la parte inferior, para no tapar "Analizar otra imagen". Su botón de cerrar es más grande, para poder pulsarlo con el dedo.
+- Tras un análisis correcto, el foco pasa a los resultados, para que un lector de pantalla los anuncie y se pueda seguir con el teclado desde ahí.
+- README completo, con la ejecución con y sin Docker, todas las variables de entorno, la traducción de las etiquetas, el uso de la API y los problemas más frecuentes.
+
+#### Fixed
+
+- Los nombres de archivo y las etiquetas largas se parten en varias líneas en los resultados, en lugar de salirse de su espacio y provocar desplazamiento horizontal en móvil.
 
 #### Refactored
 
