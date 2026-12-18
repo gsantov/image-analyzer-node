@@ -1,23 +1,76 @@
+<!-- En móvil, la zona de carga va directamente sobre el fondo; en pantallas mayores, dentro de una tarjeta. -->
 <form
-  class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
-  (submit)="submit($event, fileInput.files)"
+  class="flex flex-col gap-6 sm:mx-auto sm:w-full sm:max-w-xl sm:rounded-2xl sm:border sm:border-gray-200 sm:bg-white sm:p-7 sm:shadow-sm"
+  (submit)="submit($event)"
 >
-  <div class="flex flex-col gap-2">
-    <label for="image" class="font-medium">Imagen</label>
+  <label
+    for="image"
+    class="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-gray-300 bg-white px-6 py-12 text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue-700 data-dragging:border-blue-700 data-dragging:bg-blue-50 sm:bg-gray-50"
+    [attr.data-dragging]="dragging() ? '' : null"
+    (dragover)="dragOver($event)"
+    (dragleave)="dragging.set(false)"
+    (drop)="drop($event)"
+  >
+    <span
+      class="mb-2 flex size-14 items-center justify-center rounded-full bg-blue-50 text-blue-700"
+      aria-hidden="true"
+    >
+      <!-- Subir, en pantallas mayores; cámara, en móvil. -->
+      <svg
+        class="hidden size-6 sm:block"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 3v12" />
+        <path d="m17 8-5-5-5 5" />
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      </svg>
+      <svg
+        class="size-6 sm:hidden"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"
+        />
+        <circle cx="12" cy="13" r="3" />
+      </svg>
+    </span>
+    <span class="hidden text-lg font-semibold sm:block">Arrastra una imagen aquí</span>
+    <span class="text-gray-600 max-sm:hidden">
+      o <span class="font-medium text-blue-700 underline">selecciona un archivo</span>
+    </span>
+    <span class="text-lg font-semibold sm:hidden">Elegir una imagen</span>
+    <span class="text-gray-600 sm:hidden">Desde tu galería o con la cámara</span>
+    <span id="image-help" class="mt-2 rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-600">
+      JPG o PNG · máximo 2 MB
+    </span>
+    @if (file(); as file) {
+      <span class="mt-2 font-medium break-all">{{ file.name }}</span>
+    }
     <input
       #fileInput
       id="image"
       type="file"
       accept=".jpg,.jpeg,.png"
       aria-describedby="image-help"
-      class="w-full rounded-lg border border-slate-300 text-sm file:mr-4 file:cursor-pointer file:border-0 file:bg-slate-100 file:px-4 file:py-3 file:font-medium"
+      class="sr-only"
+      (change)="choose(fileInput.files)"
     />
-    <p id="image-help" class="text-sm text-slate-600">JPG, JPEG o PNG, de hasta 2 MB.</p>
-  </div>
+  </label>
   <button
     type="submit"
-    class="cursor-pointer rounded-lg bg-blue-700 px-4 py-3 font-medium text-white hover:bg-blue-800"
+    class="cursor-pointer rounded-xl bg-blue-700 px-4 py-3.5 text-lg font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40"
+    [disabled]="!file()"
   >
-    Analizar
+    Analizar imagen
   </button>
 </form>

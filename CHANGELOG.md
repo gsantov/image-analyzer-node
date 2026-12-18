@@ -42,6 +42,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Los resultados muestran solo las 5 etiquetas de mayor confianza, y los porcentajes con 3 decimales como máximo, redondeados hacia abajo, para que sean más fáciles de leer. La API sigue devolviendo todas las etiquetas.
 - Tras un análisis correcto, el formulario se oculta y aparece el botón "Nuevo análisis" debajo de los resultados. Al pulsarlo, se quitan los resultados y vuelve el formulario vacío, con el foco en el selector. Si el análisis falla, el formulario sigue visible con el archivo elegido.
 - Primer paso del rediseño de `docs/interfaces/`: fuente Inter, fondo gris claro y un encabezado con icono, el título "Analizador de imágenes" y el subtítulo "Sube una foto y te decimos qué hay en ella.". En móvil, el encabezado se alinea a la izquierda. La fuente se incluye en la aplicación con `@fontsource-variable/inter`, sin depender de un servicio externo. **[Dependencias]**
+- El selector de archivo pasa a ser una zona de carga, en la que también se puede soltar la imagen arrastrándola, con los formatos admitidos y, en móvil, el texto "Elegir una imagen". El botón pasa a llamarse "Analizar imagen" y está desactivado mientras no hay archivo, por lo que ya no se puede analizar sin elegir uno.
 
 #### Refactored
 
