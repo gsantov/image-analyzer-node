@@ -1,7 +1,7 @@
 # Estado del proyecto
 
-> Última actualización: 2026-12-17
-> Hito actual: **H2, Interfaz de usuario**. Siguiente subtarea: **H2.17**
+> Última actualización: 2026-12-18
+> Hito actual: **H2, Interfaz de usuario**. Siguiente subtarea: **H2.18**
 
 Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICACION.md), [diseño](docs/02_DISENO_DE_ARQUITECTURA.md) y [changelog](CHANGELOG.md).
 
@@ -89,13 +89,22 @@ Los dos análisis correctos tardaron menos de un segundo.
 | H2.14 | Configuración del idioma de las etiquetas y de la clave de Translation | `feature/h2-labels-language-config` | CA-09, CA-24 | 🟢 |
 | H2.15 | `LabelTranslator` y su adaptador de Google Cloud Translation | `feature/h2-translation-adapter` | CA-24 | 🟢 |
 | H2.16 | `AnalyzeService` traduce las etiquetas si se configuró, y devuelve las originales si falla | `feature/h2-translate-labels` | CA-24 | 🟢 |
-| H2.17 | Comprobación con Translation real, con el resultado anotado aquí | `docs/h2-translation-check` | CA-24 | ⚪ |
+| H2.17 | Comprobación con Translation real, con el resultado anotado aquí | `docs/h2-translation-check` | CA-24 | 🟢 |
 | H2.18 | Base visual del rediseño: fuente, fondo, encabezado con icono, título y subtítulo | `feature/h2-redesign-base` | CA-10 | ⚪ |
 | H2.19 | Zona de carga con arrastrar y soltar, y "Analizar imagen" desactivado sin archivo | `feature/h2-drop-zone` | CA-10, CA-11 | ⚪ |
 | H2.20 | Vista previa del archivo elegido, con nombre, tipo, tamaño, "Cambiar" y eliminar | `feature/h2-file-preview` | CA-11 | ⚪ |
 | H2.21 | Errores del archivo en línea, también los del backend, con "Elegir otra imagen" | `feature/h2-inline-errors` | CA-11, CA-15 | ⚪ |
 | H2.22 | Resultado principal con nivel de confianza y otras etiquetas, con los datos del archivo | `feature/h2-results-redesign` | CA-13 | ⚪ |
 | H2.23 | Pantalla de resultados con "Analizar otra imagen", y botones fijos abajo en móvil | `feature/h2-results-layout` | CA-14, CA-17 | ⚪ |
+
+**Comprobación con Translation real (H2.17), 2026-12-18.** Se envió la foto del perro en JPG a `POST /api/analyze`, con el servidor arrancado con `LABELS_LANGUAGE=es`:
+
+| Intento | Resultado |
+|---|---|
+| Con la API Cloud Translation sin activar en el proyecto | 200, con las 10 etiquetas en inglés. El servidor registra `Translation respondió 403` con `PERMISSION_DENIED`, como prevé D-14 |
+| Con la API activada | 200, con las 10 etiquetas en español, en el mismo orden y con la misma confianza: `Perro` (0.996), `Vertebrado`, `Carnívoros`, `Perro Labrador Retriever`, `Perdiguero`, `Hocico`, `perro de caza`, `animal de trabajo`, `Canidae` y `Cachorro` |
+
+El análisis traducido tardó 0,8 segundos, lo mismo que sin traducir. Translation deja algunas etiquetas sin traducir, como `Canidae`, y no unifica las mayúsculas iniciales.
 
 ## H3. Verificación y entrega
 
