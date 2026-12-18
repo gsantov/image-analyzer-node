@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 > Última actualización: 2026-12-18
-> Hito actual: **H2, Interfaz de usuario**. Siguiente subtarea: **H3.1**
+> Hito actual: **H3, Verificación y entrega**. Siguiente subtarea: **H3.2**
 
 Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICACION.md), [diseño](docs/02_DISENO_DE_ARQUITECTURA.md) y [changelog](CHANGELOG.md).
 
@@ -11,8 +11,8 @@ Referencias: [análisis y criterios de aceptación](docs/01_ANALISIS_Y_PLANIFICA
 |---|---|---|---|
 | H0. Preparación | Documentación aprobada y ambos proyectos creados | Ninguno | 🟢 |
 | H1. API de análisis | `POST /api/analyze` completo y comprobado con Vision real | H0 | 🟢 |
-| H2. Interfaz de usuario | Flujo completo en el navegador, con el rediseño y la traducción opcional | H0, H1 | 🟡 |
-| H3. Verificación y entrega | Docker, diseño responsivo revisado, README y repositorio listo | H1, H2 | ⚪ |
+| H2. Interfaz de usuario | Flujo completo en el navegador, con el rediseño y la traducción opcional | H0, H1 | 🟢 |
+| H3. Verificación y entrega | Docker, diseño responsivo revisado, README y repositorio listo | H1, H2 | 🟡 |
 
 **Estados:** ⚪ Pendiente · 🟡 En curso · 🟢 Completado · 🔴 Bloqueado
 
@@ -110,7 +110,7 @@ El análisis traducido tardó 0,8 segundos, lo mismo que sin traducir. Translati
 
 | ID | Subtarea | Rama | Criterios | Estado |
 |---|---|---|---|---|
-| H3.1 | Imagen Docker del backend | `feature/h3-docker-backend` | CA-23 | ⚪ |
+| H3.1 | Imagen Docker del backend | `feature/h3-docker-backend` | CA-23 | 🟢 |
 | H3.2 | Imagen Docker del frontend con Nginx y `docker-compose.yml` | `feature/h3-docker-compose` | CA-23 | ⚪ |
 | H3.3 | Interfaz revisada y ajustada a 360, 768 y 1280 px | `feature/h3-responsive` | CA-17 | ⚪ |
 | H3.4 | README con instalación, ejecución, Docker, variables de entorno y traducción de las etiquetas | `docs/h3-readme` | CA-18 | ⚪ |

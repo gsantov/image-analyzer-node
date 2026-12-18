@@ -1,0 +1,7 @@
+# Nunca enviar la API key a Docker, ni siquiera a la etapa de compilación.
+.env
+.env.*
+
+# Se generan dentro de la imagen.
+node_modules
+dist
