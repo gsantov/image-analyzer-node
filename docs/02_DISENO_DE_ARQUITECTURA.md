@@ -209,7 +209,7 @@ El controlador, el servicio, el contrato de la API y el frontend no cambian. Par
 **Google Cloud Translation**, opcional (D-01). Solo se usa si `LABELS_LANGUAGE` no es `en`, y solo `GoogleTranslateTranslator` conoce su formato:
 
 - Usa la versión básica de la API (v2), que admite API keys: una petición `POST https://translation.googleapis.com/language/translate/v2` con todas las etiquetas en `q`, `source=en`, `target` con el idioma configurado y `format=text`.
-- El formato exacto, los límites y el costo se comprueban en la documentación oficial y con una petición real en H2.17 (P-02), antes de dar la integración por cerrada.
+- El formato de la petición y de la respuesta se comprobó con una petición real en H2.17 (P-02). La API debe estar activada en el proyecto de Google Cloud: si no, responde 403 `PERMISSION_DENIED`. Los límites y el costo se consultan en la documentación oficial.
 - Si Translation falla o no responde en 5 segundos, `AnalyzeService` devuelve las etiquetas en inglés y registra el error (D-14). El usuario no ve un error, porque el análisis sí se hizo.
 
 ### 4.4 Persistencia y almacenamiento (si aplica)

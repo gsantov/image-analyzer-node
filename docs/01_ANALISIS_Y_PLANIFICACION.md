@@ -342,7 +342,7 @@ La API key solo se necesita en las comprobaciones manuales: H1.9 y H3.3. El rest
 | R-03 | Publicar la API key por accidente | Uso indebido y costos | `.gitignore` antes que cualquier código, archivo de ejemplo sin valores y clave restringida a Vision |
 | R-04 | Vision no acepta la API key (P-01) | Habría que autenticarse con una cuenta de servicio, lo que cambia ARQ, la configuración y el README | **Resuelto:** Vision la aceptó en una petición real |
 | R-05 | Etiquetas en inglés dentro de una interfaz en español | Puede sorprender al evaluador | Traducción opcional con `LABELS_LANGUAGE=es` (D-01), explicada en el README |
-| R-07 | La API key no tiene acceso a Cloud Translation o la API no está activada en el proyecto (P-02) | Las etiquetas llegan en inglés aunque se pida español | Comprobarlo con una petición real en H2.17. La clave de Translation puede ser otra, con `GOOGLE_TRANSLATE_API_KEY` |
+| R-07 | La API key no tiene acceso a Cloud Translation o la API no está activada en el proyecto (P-02) | Las etiquetas llegan en inglés aunque se pida español | **Resuelto** en H2.17: con la API sin activar, las etiquetas llegaron en inglés (403); tras activarla, en español. La clave de Translation puede ser otra, con `GOOGLE_TRANSLATE_API_KEY` |
 | R-06 | Incompatibilidades entre versiones recientes de las herramientas | Retraso en H0 | Usar las versiones que instala Angular CLI y fijarlas con `package-lock.json` |
 
 Fuente de R-02: [precios de Cloud Vision](https://cloud.google.com/vision/pricing), consultada el 2026-12-17.
