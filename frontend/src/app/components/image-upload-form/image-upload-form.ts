@@ -17,6 +17,10 @@ export interface FileRejection {
   message: string;
 }
 
+/**
+ * Formulario para elegir la imagen, con el selector o arrastrándola, y ver su vista previa.
+ * Valida el archivo y muestra sus errores, pero no lo envía: de eso se ocupa la página.
+ */
 @Component({
   selector: 'app-image-upload-form',
   imports: [FileDetailsPipe],
@@ -25,6 +29,7 @@ export interface FileRejection {
 export class ImageUploadForm {
   /** Archivo elegido y válido, al pulsar "Analizar imagen". */
   readonly analyze = output<File>();
+  /** Rechazo del backend para el archivo enviado, si lo hubo. */
   readonly rejection = input<FileRejection | null>(null);
 
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
@@ -53,6 +58,7 @@ export class ImageUploadForm {
     });
   }
 
+  /** Lleva el foco al selector de archivo. */
   focus(): void {
     this.fileInput().nativeElement.focus();
   }

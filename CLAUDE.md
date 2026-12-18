@@ -10,7 +10,7 @@ Documentos que mandan sobre el código, en español como todo el proyecto:
 
 - `PROJECT_STATUS.md`: subtareas, su rama, su estado y los bloqueos. Consultarlo antes de empezar cualquier trabajo.
 - `docs/01_ANALISIS_Y_PLANIFICACION.md`: requisitos y criterios de aceptación (`CA-xx`), a los que se refiere cada subtarea.
-- `docs/02_DISENO_DE_ARQUITECTURA.md`: componentes, contrato de la API (§6), catálogo de errores (§8.2) y estructura de carpetas (§5). Gran parte aún no está implementada.
+- `docs/02_DISENO_DE_ARQUITECTURA.md`: componentes, contrato de la API (§6), catálogo de errores (§8.2) y estructura de carpetas (§5).
 
 ## Comandos
 

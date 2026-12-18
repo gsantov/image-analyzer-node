@@ -15,6 +15,10 @@ export class AnalyzeError extends Error {
   }
 }
 
+/**
+ * Cliente de la API. La ruta es relativa: en desarrollo la redirige `proxy.conf.json` y con Docker,
+ * `nginx.conf`.
+ */
 @Injectable({ providedIn: 'root' })
 export class AnalyzeApi {
   private readonly http = inject(HttpClient);
