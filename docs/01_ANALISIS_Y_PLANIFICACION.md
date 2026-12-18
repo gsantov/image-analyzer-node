@@ -171,7 +171,7 @@ Todas son **Must**: cada una cubre un requisito obligatorio.
 | RN-03 | Solo se admiten jpg, jpeg y png | REQ |
 | RN-04 | El frontend y el backend validan de forma independiente. El backend nunca confía en el frontend | REQ |
 | RN-05 | El backend comprueba el formato por el contenido del archivo, no por su nombre | Decisión de diseño |
-| RN-06 | `confidence` es un número entre 0 y 1. Se muestra como porcentaje entero: 0.98 es 98% | REQ |
+| RN-06 | `confidence` es un número entre 0 y 1. Se muestra como porcentaje, sin redondear: 0.98 es 98% y 0.9955745 es 99.55745% | REQ, USR |
 | RN-07 | Un análisis sin etiquetas es un resultado válido, no un error | Decisión de diseño |
 | RN-08 | Los resultados anteriores se reinician cuando el nuevo archivo supera la validación. Un archivo no válido no los borra | ARQ, por el orden de los pasos |
 | RN-09 | Las etiquetas se muestran como las devuelve Vision, sin traducir | USR |
@@ -248,7 +248,7 @@ Los códigos HTTP e internos son decisiones de diseño, detalladas en el [catál
 **CA-13. Resultados** (F-06)
 - **Dado** un análisis correcto,
 - **cuando** llega la respuesta,
-- **entonces** se muestran la imagen analizada y cada etiqueta con su porcentaje. Un `confidence` de 0.98 se muestra como 98%.
+- **entonces** se muestran la imagen analizada y cada etiqueta con su porcentaje. Un `confidence` de 0.98 se muestra como 98% y uno de 0.9955745, como 99.55745%, sin redondear.
 
 **CA-14. Nuevo análisis** (F-07)
 - **Dado** que hay resultados, **cuando** se analiza otro archivo válido, **entonces** los anteriores desaparecen mientras carga y después se muestran los nuevos.
@@ -345,6 +345,7 @@ Fuente de R-02: [precios de Cloud Vision](https://cloud.google.com/vision/pricin
 | D-04 | Docker queda fuera del alcance |
 | D-05 | El PDF de la prueba se publica en el repositorio |
 | D-06 | El backend separa controlador y servicio |
+| D-07 | Los porcentajes se muestran sin redondear, con los decimales que envía Vision |
 
 Los puntos que las fuentes no precisaban se propusieron como supuestos y el usuario los aprobó:
 
