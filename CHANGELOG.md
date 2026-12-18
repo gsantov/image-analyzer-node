@@ -34,6 +34,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Los resultados anteriores se quitan al iniciar un nuevo análisis, para no confundirlos con los de la imagen nueva. Se conservan si el archivo nuevo no es válido.
 - Variables de entorno `LABELS_LANGUAGE`, para elegir si las etiquetas se devuelven en inglés (`en`, por defecto) o en español (`es`), y `GOOGLE_TRANSLATE_API_KEY`, para usar una clave distinta de la de Vision con Cloud Translation. Un idioma no admitido impide arrancar el servidor. Aún no se traducen las etiquetas.
 - Traducción de las etiquetas con Google Cloud Translation, detrás de la interfaz `LabelTranslator`, para poder cambiar de proveedor. Traduce todas las etiquetas en una sola petición y deja de esperar a los 5 segundos. Aún no está conectada al análisis. **[Arquitectura]**
+- Con `LABELS_LANGUAGE=es`, `POST /api/analyze` devuelve las etiquetas traducidas al español, con la misma confianza y el mismo orden. Si la traducción falla, devuelve las etiquetas en inglés y registra el error, porque el análisis sí se hizo. Con `en`, no se llama a Translation. **[API]**
 
 #### Changed
 
