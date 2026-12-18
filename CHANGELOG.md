@@ -45,6 +45,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - El selector de archivo pasa a ser una zona de carga, en la que también se puede soltar la imagen arrastrándola, con los formatos admitidos y, en móvil, el texto "Elegir una imagen". El botón pasa a llamarse "Analizar imagen" y está desactivado mientras no hay archivo, por lo que ya no se puede analizar sin elegir uno.
 - Al elegir una imagen, la zona de carga se sustituye por una vista previa con su nombre, formato y tamaño, para comprobar que es la correcta antes de analizarla. "Cambiar" abre de nuevo el selector y el botón de la papelera quita la imagen y devuelve el foco al selector.
 - Los errores del archivo se muestran dentro del formulario, junto al archivo y con el botón "Elegir otra imagen", en lugar de con un aviso, para que se vea qué archivo falló. El formato y el tamaño se comprueban al elegir el archivo, y los rechazos del backend por contenido, tamaño o archivo vacío también se muestran ahí. Los errores de conexión y del servicio de análisis siguen como aviso.
+- Los resultados destacan la etiqueta de mayor confianza como "Resultado principal", con su nivel de confianza (muy alta, alta, media o baja), y muestran las demás en "Otras etiquetas detectadas". Bajo la imagen se indican su nombre, formato y tamaño.
 
 #### Refactored
 
