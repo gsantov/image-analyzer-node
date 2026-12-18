@@ -53,6 +53,7 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - En pantallas mayores que un móvil, los avisos aparecen en la parte inferior, para no tapar "Analizar otra imagen". Su botón de cerrar es más grande, para poder pulsarlo con el dedo.
 - Tras un análisis correcto, el foco pasa a los resultados, para que un lector de pantalla los anuncie y se pueda seguir con el teclado desde ahí.
 - README completo, con la ejecución con y sin Docker, todas las variables de entorno, la traducción de las etiquetas, el uso de la API y los problemas más frecuentes.
+- Comentarios en las piezas principales del código, con su responsabilidad y los errores que lanzan, y un orden de lectura en el README, para que otro desarrollador entienda cómo funciona. La guía de arquitectura se corrige donde no recogía el rediseño.
 
 #### Fixed
 

@@ -5,6 +5,10 @@ import type { AnalyzeService } from './services/analyze.service.js';
 import { AppError } from './errors/app-error.js';
 import { errorHandler } from './middlewares/error-handler.middleware.js';
 
+/**
+ * Construye la aplicación Express sin abrir un puerto, para poder probarla con Supertest.
+ * El orden importa: primero las rutas, después el 404 y al final el manejador de errores.
+ */
 export function createApp(analyzeService: AnalyzeService): Express {
   const app = express();
   app.disable('x-powered-by');

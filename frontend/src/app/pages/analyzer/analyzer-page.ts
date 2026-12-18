@@ -12,11 +12,17 @@ import { ResultsSection } from '../../components/results-section/results-section
 /** Errores del archivo: se muestran en el formulario y no como aviso (D-12). */
 const FILE_ERROR_CODES = ['IMAGE_REQUIRED', 'IMAGE_TOO_LARGE', 'UNSUPPORTED_IMAGE_FORMAT'];
 
+/** La imagen se guarda junto a sus etiquetas, para mostrarla en los resultados. */
 interface AnalysisResult {
   image: File;
   tags: Tag[];
 }
 
+/**
+ * Coordina el flujo: formulario, análisis y resultados. Es la única pieza que guarda el estado y
+ * que conoce a las demás. Muestra el formulario mientras `result` es `null` y los resultados en
+ * caso contrario.
+ */
 @Component({
   selector: 'app-analyzer-page',
   imports: [ImageUploadForm, LoadingOverlay, ResultsSection],
@@ -31,6 +37,7 @@ export class AnalyzerPage {
 
   protected readonly loading = signal(false);
   protected readonly result = signal<AnalysisResult | null>(null);
+  /** Rechazo del backend, que se muestra en el formulario. */
   protected readonly rejection = signal<FileRejection | null>(null);
 
   /** El formulario solo entrega archivos que ya validó. */

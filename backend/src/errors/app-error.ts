@@ -1,4 +1,7 @@
-/** Error previsto, cuyo mensaje puede mostrarse al usuario. */
+/**
+ * Error previsto, cuyo mensaje puede mostrarse al usuario. Los detalles técnicos van en `cause`,
+ * que solo se registra en el servidor.
+ */
 export class AppError extends Error {
   constructor(
     readonly status: number,

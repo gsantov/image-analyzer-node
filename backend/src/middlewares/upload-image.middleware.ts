@@ -11,7 +11,10 @@ const parseImage = multer({
   limits: { fileSize: MAX_IMAGE_BYTES, files: 1, fields: 0 },
 }).single(IMAGE_FIELD);
 
-/** Deja en `request.file` la imagen recibida, en memoria. */
+/**
+ * Deja en `request.file` la imagen recibida, en memoria. Rechaza las peticiones sin imagen, de
+ * más de 2 MB o mal formadas. El contenido lo comprueba después `AnalyzeService`.
+ */
 export const uploadImage: RequestHandler = (request, response, next) => {
   if (!request.is('multipart/form-data')) throw invalidRequest();
 

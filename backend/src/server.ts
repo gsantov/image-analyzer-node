@@ -1,9 +1,14 @@
+/**
+ * Punto de entrada: lee la configuración, elige las implementaciones e inicia el servidor.
+ * Para cambiar de proveedor de IA o de traducción, este es el único lugar que los crea.
+ */
 import { AnalyzeService } from './services/analyze.service.js';
 import { createApp } from './app.js';
 import { loadConfig, type Config } from './config/config.js';
 import { GoogleVisionAnalyzer } from './providers/google-vision/google-vision-analyzer.js';
 import { GoogleTranslateTranslator } from './providers/google-translate/google-translate-translator.js';
 
+/** Sin una configuración válida, muestra solo el mensaje, sin la traza, y detiene el proceso. */
 function readConfigOrExit(): Config {
   try {
     return loadConfig(process.env);
