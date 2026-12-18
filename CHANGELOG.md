@@ -33,6 +33,11 @@ El formato toma como referencia [Keep a Changelog](https://keepachangelog.com/es
 - Análisis completo desde el navegador: la página envía la imagen válida, se bloquea mientras espera, y muestra los resultados o un aviso con el error o la falta de etiquetas.
 - Los resultados anteriores se quitan al iniciar un nuevo análisis, para no confundirlos con los de la imagen nueva. Se conservan si el archivo nuevo no es válido.
 
+#### Changed
+
+- El título de la aplicación pasa a ser "Analizador de Imágenes", más breve.
+- Los resultados muestran solo las 5 etiquetas de mayor confianza, y los porcentajes con 3 decimales como máximo, redondeados hacia abajo, para que sean más fáciles de leer. La API sigue devolviendo todas las etiquetas.
+
 #### Refactored
 
 - Archivos de ambos proyectos organizados en carpetas por tipo de pieza, como `services/` o `components/`, para encontrarlos con más facilidad. **[Arquitectura]**

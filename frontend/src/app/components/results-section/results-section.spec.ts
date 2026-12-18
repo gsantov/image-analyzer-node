@@ -38,7 +38,7 @@ describe('ResultsSection', () => {
     expect(image?.alt).toBe('Imagen analizada');
   });
 
-  it('muestra cada etiqueta con su confianza en porcentaje, sin redondear y en el orden recibido', async () => {
+  it('muestra cada etiqueta con su confianza en porcentaje, con 3 decimales como máximo y en el orden recibido', async () => {
     await show(PHOTO, [
       { label: 'Dog', confidence: 0.98 },
       { label: 'Labrador Retriever', confidence: 0.9955745 },
@@ -47,9 +47,19 @@ describe('ResultsSection', () => {
 
     expect(shownTags()).toEqual([
       ['Dog', '98%'],
-      ['Labrador Retriever', '99.55745%'],
-      ['Grass', '12.345678%'],
+      ['Labrador Retriever', '99.557%'],
+      ['Grass', '12.345%'],
     ]);
+  });
+
+  it('muestra solo las 5 primeras etiquetas', async () => {
+    const labels = ['Dog', 'Mammal', 'Snout', 'Puppy', 'Grass', 'Plant', 'Sky'];
+    await show(
+      PHOTO,
+      labels.map((label, index) => ({ label, confidence: 0.9 - index / 10 })),
+    );
+
+    expect(shownTags().map(([label]) => label)).toEqual(labels.slice(0, 5));
   });
 
   it('no muestra la lista si no hay etiquetas', async () => {
